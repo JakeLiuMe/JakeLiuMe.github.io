@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How I tie out a trading day · Jake Liu</title>
+<meta name="description" content="How Jake Liu checks a trading day against its records: control totals, breaks, causes, documentation, and controls.">
+<link rel="canonical" href="https://jakeliu.me/case-study/">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/redesign.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body data-show-trading="true">
+<header class="masthead"><div class="wrap masthead__inner"><a class="brand" href="/">Jake <em>Liu</em></a></div></header>
+<main id="main">
+  <section class="section"><div class="wrap">
+    <p class="section__kicker">Case study</p>
+    <h1 class="section__title">How I tie out a trading day.</h1>
+    <p class="section__dek">I run a practice with 27 standalone strategies. Since 25 September 2026 it has produced 29,900+ settled live trades and 388,000+ contracts over 65 days, across crypto, commodities, FX, rates, weather and sports. A day is not done for me until the records have been checked. This is how I do it.</p>
+    <ol class="steps">
+      <li class="step"><span class="step__n">01</span><h3>Start from the records, not from memory</h3><p>Each strategy keeps its own settlement ledger, so there are 27 separate books. I pull the day’s settlement records and the live fills, and I check results against both. The practice runs 24/7 on a dedicated cloud server, so the records and kill switches stay live when my own machine is off.</p></li>
+      <li class="step"><span class="step__n">02</span><h3>Match, then list what does not match</h3><p>I begin with control totals, then match trade by trade. Matching totals are not enough, because errors can cancel out. Whatever does not match is a break, and I take it apart to find the cause.</p></li>
+      <li class="step"><span class="step__n">03</span><h3>Investigate the cause, not just the number</h3><p>One example: my own audit showed that earlier totals had left out three strategies’ ledgers. I did not patch the total. I re-pulled every figure from the ledgers, corrected it, and wrote up the work and the results.</p></li>
+      <li class="step"><span class="step__n">04</span><h3>Document it so someone else can follow</h3><p>I work from a standing evidence standard: every claim is tagged to a primary source, and an independent review comes before a production change. Written handoffs record where things stand. A correction leaves a record; it does not live in my head.</p></li>
+      <li class="step"><span class="step__n">05</span><h3>Put a control around the process</h3><p>Published figures come from the ledgers, rounded down, with a note that they are not reconciled to exchange account statements. Around the process sit a kill switch on every strategy, its own daily loss cap on 23 of 27, an account-wide daily stop, and statistical halts on 8. One strategy halted itself on a statistical no-edge test on 17 November and stays halted until I review it.</p></li>
+    </ol>
+    <p class="cta"><a class="btn btn--ink" href="/">Back to jakeliu.me</a></p>
+  </div></section>
+</main>
+<footer class="footer"><div class="wrap footer__inner"><p class="footnote">Trade counts from settlement-ledger records, 25 September – 28 November 2026, rounded down. No dollar figures, positions or strategy details are published. Views are my own, not my employer’s.</p></div></footer>
+</body>
+</html>

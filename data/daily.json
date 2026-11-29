@@ -1,0 +1,327 @@
+[
+ {
+  "date": "2026-09-25",
+  "settled_trades": 70,
+  "contracts": 70
+ },
+ {
+  "date": "2026-09-26",
+  "settled_trades": 113,
+  "contracts": 112
+ },
+ {
+  "date": "2026-09-27",
+  "settled_trades": 103,
+  "contracts": 103
+ },
+ {
+  "date": "2026-09-28",
+  "settled_trades": 111,
+  "contracts": 109
+ },
+ {
+  "date": "2026-09-29",
+  "settled_trades": 182,
+  "contracts": 178
+ },
+ {
+  "date": "2026-09-30",
+  "settled_trades": 321,
+  "contracts": 320
+ },
+ {
+  "date": "2026-10-01",
+  "settled_trades": 302,
+  "contracts": 527
+ },
+ {
+  "date": "2026-10-02",
+  "settled_trades": 548,
+  "contracts": 817
+ },
+ {
+  "date": "2026-10-03",
+  "settled_trades": 407,
+  "contracts": 688
+ },
+ {
+  "date": "2026-10-04",
+  "settled_trades": 394,
+  "contracts": 1427
+ },
+ {
+  "date": "2026-10-05",
+  "settled_trades": 514,
+  "contracts": 2071
+ },
+ {
+  "date": "2026-10-06",
+  "settled_trades": 515,
+  "contracts": 3065
+ },
+ {
+  "date": "2026-10-07",
+  "settled_trades": 457,
+  "contracts": 3116
+ },
+ {
+  "date": "2026-10-08",
+  "settled_trades": 344,
+  "contracts": 2014
+ },
+ {
+  "date": "2026-10-09",
+  "settled_trades": 335,
+  "contracts": 2730
+ },
+ {
+  "date": "2026-10-10",
+  "settled_trades": 203,
+  "contracts": 1936
+ },
+ {
+  "date": "2026-10-11",
+  "settled_trades": 247,
+  "contracts": 2488
+ },
+ {
+  "date": "2026-10-12",
+  "settled_trades": 368,
+  "contracts": 3629
+ },
+ {
+  "date": "2026-10-13",
+  "settled_trades": 463,
+  "contracts": 4777
+ },
+ {
+  "date": "2026-10-14",
+  "settled_trades": 494,
+  "contracts": 4914
+ },
+ {
+  "date": "2026-10-15",
+  "settled_trades": 402,
+  "contracts": 3527
+ },
+ {
+  "date": "2026-10-16",
+  "settled_trades": 357,
+  "contracts": 3105
+ },
+ {
+  "date": "2026-10-17",
+  "settled_trades": 187,
+  "contracts": 2360
+ },
+ {
+  "date": "2026-10-18",
+  "settled_trades": 194,
+  "contracts": 2361
+ },
+ {
+  "date": "2026-10-19",
+  "settled_trades": 362,
+  "contracts": 4427
+ },
+ {
+  "date": "2026-10-20",
+  "settled_trades": 357,
+  "contracts": 4487
+ },
+ {
+  "date": "2026-10-21",
+  "settled_trades": 401,
+  "contracts": 5506
+ },
+ {
+  "date": "2026-10-22",
+  "settled_trades": 295,
+  "contracts": 4011
+ },
+ {
+  "date": "2026-10-23",
+  "settled_trades": 204,
+  "contracts": 3046
+ },
+ {
+  "date": "2026-10-24",
+  "settled_trades": 211,
+  "contracts": 3396
+ },
+ {
+  "date": "2026-10-25",
+  "settled_trades": 259,
+  "contracts": 4382
+ },
+ {
+  "date": "2026-10-26",
+  "settled_trades": 184,
+  "contracts": 3297
+ },
+ {
+  "date": "2026-10-27",
+  "settled_trades": 224,
+  "contracts": 4407
+ },
+ {
+  "date": "2026-10-28",
+  "settled_trades": 257,
+  "contracts": 5226
+ },
+ {
+  "date": "2026-10-29",
+  "settled_trades": 216,
+  "contracts": 4068
+ },
+ {
+  "date": "2026-10-30",
+  "settled_trades": 401,
+  "contracts": 7439
+ },
+ {
+  "date": "2026-10-31",
+  "settled_trades": 268,
+  "contracts": 6160
+ },
+ {
+  "date": "2026-11-01",
+  "settled_trades": 308,
+  "contracts": 6772
+ },
+ {
+  "date": "2026-11-02",
+  "settled_trades": 558,
+  "contracts": 8779
+ },
+ {
+  "date": "2026-11-03",
+  "settled_trades": 737,
+  "contracts": 7665
+ },
+ {
+  "date": "2026-11-04",
+  "settled_trades": 906,
+  "contracts": 8287
+ },
+ {
+  "date": "2026-11-05",
+  "settled_trades": 948,
+  "contracts": 8775
+ },
+ {
+  "date": "2026-11-06",
+  "settled_trades": 901,
+  "contracts": 11564
+ },
+ {
+  "date": "2026-11-07",
+  "settled_trades": 489,
+  "contracts": 9115
+ },
+ {
+  "date": "2026-11-08",
+  "settled_trades": 684,
+  "contracts": 11348
+ },
+ {
+  "date": "2026-11-09",
+  "settled_trades": 967,
+  "contracts": 14445
+ },
+ {
+  "date": "2026-11-10",
+  "settled_trades": 1007,
+  "contracts": 13186
+ },
+ {
+  "date": "2026-11-11",
+  "settled_trades": 1079,
+  "contracts": 15017
+ },
+ {
+  "date": "2026-11-12",
+  "settled_trades": 1048,
+  "contracts": 14908
+ },
+ {
+  "date": "2026-11-13",
+  "settled_trades": 952,
+  "contracts": 16672
+ },
+ {
+  "date": "2026-11-14",
+  "settled_trades": 629,
+  "contracts": 5127
+ },
+ {
+  "date": "2026-11-15",
+  "settled_trades": 761,
+  "contracts": 8711
+ },
+ {
+  "date": "2026-11-16",
+  "settled_trades": 869,
+  "contracts": 10609
+ },
+ {
+  "date": "2026-11-17",
+  "settled_trades": 934,
+  "contracts": 19349
+ },
+ {
+  "date": "2026-11-18",
+  "settled_trades": 534,
+  "contracts": 14842
+ },
+ {
+  "date": "2026-11-19",
+  "settled_trades": 473,
+  "contracts": 8737
+ },
+ {
+  "date": "2026-11-20",
+  "settled_trades": 571,
+  "contracts": 5963
+ },
+ {
+  "date": "2026-11-21",
+  "settled_trades": 478,
+  "contracts": 571
+ },
+ {
+  "date": "2026-11-22",
+  "settled_trades": 428,
+  "contracts": 1650
+ },
+ {
+  "date": "2026-11-23",
+  "settled_trades": 443,
+  "contracts": 9039
+ },
+ {
+  "date": "2026-11-24",
+  "settled_trades": 481,
+  "contracts": 10232
+ },
+ {
+  "date": "2026-11-25",
+  "settled_trades": 486,
+  "contracts": 15034
+ },
+ {
+  "date": "2026-11-26",
+  "settled_trades": 306,
+  "contracts": 10921
+ },
+ {
+  "date": "2026-11-27",
+  "settled_trades": 458,
+  "contracts": 13545
+ },
+ {
+  "date": "2026-11-28",
+  "settled_trades": 205,
+  "contracts": 1293
+ }
+]
