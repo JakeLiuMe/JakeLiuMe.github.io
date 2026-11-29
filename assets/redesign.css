@@ -1,12 +1,12 @@
 /* Redesign additions (preview). Same tokens as site.css. */
 .hero__grid { display: grid; gap: 1.75rem; align-items: end; }
 .portrait { margin: 0; justify-self: start; width: min(15rem, 62vw); }
-.portrait img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border: 1px solid var(--line-dark); filter: saturate(0.92); }
-@media (min-width: 900px) {
-  .hero__grid { grid-template-columns: minmax(0, 1fr) 20rem; gap: 3rem; }
-  .portrait { width: 100%; justify-self: end; }
+.portrait img { width: 100%; height: auto; aspect-ratio: 640 / 836; object-fit: contain; object-position: center bottom; filter: saturate(0.96); }
+@media (min-width: 1080px) {
+  .hero__grid { grid-template-columns: minmax(0, 1fr) clamp(17.5rem, 28vw, 25rem); gap: clamp(1.75rem, 2.2vw, 2.5rem); }
+  .portrait { width: 100%; justify-self: end; margin-bottom: -2.25rem; }
 }
-@media (max-width: 899px) { .portrait { order: -1; width: 6.5rem; } .hero__grid { gap: 1.1rem; } }
+@media (max-width: 1079px) { .portrait { order: -1; width: 8.75rem; } .hero__grid { gap: 1.1rem; } }
 .hero__title { font-size: clamp(2.2rem, 5.2vw, 4.4rem); }
 .stats--four { margin-top: 2.25rem; }
 @media (min-width: 800px) { .stats--four { grid-template-columns: repeat(4, 1fr); } }
