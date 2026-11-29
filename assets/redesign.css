@@ -165,3 +165,21 @@
 .notes__list b { display: block; margin-top: 0.45rem; font-weight: 500; font-size: 1.3rem; letter-spacing: -0.02em; line-height: 1.2; }
 .notes__list b::after { content: " →"; color: var(--rose); }
 .notes__list span { display: block; margin-top: 0.45rem; font-family: var(--sans); font-size: 0.82rem; line-height: 1.45; color: var(--cream-dim); }
+
+/* Featured research band, directly under the hero */
+.featured { background: var(--ink); color: var(--cream); padding: 0.25rem 0 clamp(2.75rem, 6vw, 4rem); border-top: 1px solid var(--line-dark); }
+.featured .notes__label { margin: 1.6rem 0 0; font-size: 0.68rem; line-height: 1.4; }
+.featured__grid { display: grid; gap: 1rem; margin-top: 0.9rem; }
+@media (min-width: 980px) { .featured__grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: stretch; } }
+.featured__teaser { position: relative; display: block; overflow: hidden; border: 1px solid var(--line-dark); border-radius: 12px; background: #0E0F13; text-decoration: none; }
+.featured__teaser img { width: 100%; height: 100%; object-fit: cover; object-position: 58% 55%; transition: transform 0.6s var(--ease); }
+.featured__teaser:hover img { transform: scale(1.02); }
+.featured__cap { position: absolute; left: 1rem; bottom: 0.9rem; padding: 0.45rem 0.7rem; border-radius: 999px; background: rgba(14, 15, 19, 0.82); border: 1px solid var(--line-dark); font-family: var(--sans); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rose); }
+.notes__list--stack { margin: 0; }
+@media (min-width: 860px) { .notes__list--stack { grid-template-columns: 1fr; } }
+.notes__list--stack a { padding: 0.85rem 1.05rem 0.9rem; }
+.notes__list--stack b { font-size: 1.15rem; margin-top: 0.25rem; }
+.notes__list--stack span { margin-top: 0.25rem; font-size: 0.8rem; }
+.featured__note { margin-top: 0.9rem; font-family: var(--sans); font-size: 0.74rem; letter-spacing: 0.04em; color: var(--cream-dim); }
+.notes__more { margin-top: 1.75rem; font-family: var(--sans); font-size: 0.86rem; color: var(--cream-dim); }
+.notes__more a { color: var(--rose); }

@@ -38,6 +38,7 @@
   <div class="wrap masthead__inner">
     <a class="brand" href="/">Jake <em>Liu</em></a>
     <nav class="nav--bar" aria-label="Main"><ul>
+        <li><a href="#research">Research</a></li>
         <li><a href="#controls">Controls</a></li>
         <li><a href="#work">How I work</a></li>
         <li><a href="#about">About</a></li>
@@ -45,6 +46,7 @@
         <li><a href="#contact">Contact</a></li>
     </ul></nav>
     <details class="nav--drawer"><summary>Menu</summary><nav aria-label="Main"><ul>
+        <li><a href="#research">Research</a></li>
         <li><a href="#controls">Controls</a></li>
         <li><a href="#work">How I work</a></li>
         <li><a href="#about">About</a></li>
@@ -87,6 +89,28 @@
         <div class="stat"><dt class="stat__k">Hours a day</dt><dd class="stat__n">24/7</dd><dd class="stat__sub">Weekends included</dd></div>
       </dl>
       <p class="asof" data-asof hidden></p>
+    </div>
+  </section>
+
+
+  <section class="featured" id="research" aria-labelledby="research-title">
+    <div class="wrap">
+      <h2 class="notes__label" id="research-title">Research notes · interactive</h2>
+      <div class="featured__grid">
+        <a class="featured__teaser" href="/research/spread/">
+          <picture>
+            <source type="image/webp" srcset="/assets/img/research-ridge-1x.webp 1058w, /assets/img/research-ridge.webp 2116w" sizes="(min-width: 980px) 640px, calc(100vw - 2.5rem)">
+            <img src="/assets/img/research-ridge.jpg" width="1058" height="561" decoding="async" alt="3D ridge of 20 probability density curves for Bitcoin returns from 1 to 58 days: a sharp coral peak at the front, wider and flatter curves fading to cyan behind it.">
+          </picture>
+          <span class="featured__cap">Open the 3D chart →</span>
+        </a>
+        <ul class="notes__list notes__list--stack">
+          <li><a href="/research/spread/"><small>01 · Public data</small><b>How uncertainty spreads</b><span>Bitcoin’s return distribution from 1 to 58 days, in 3D: wider than √time, thinner-tailed with time.</span></a></li>
+          <li><a href="/research/calibration/"><small>02 · Public data</small><b>Does 30% mean 30%?</b><span>27,835 National Weather Service rain probabilities scored against what fell in Central Park.</span></a></li>
+          <li><a href="/research/sizing/"><small>03 · Synthetic simulation</small><b>Size, drawdowns, and the kill switch</b><span>A live Monte Carlo of Kelly sizing, drawdown stops, and a statistical no-edge halt.</span></a></li>
+        </ul>
+      </div>
+      <p class="featured__note">Research on public data and synthetic simulation. Not trading results.</p>
     </div>
   </section>
 
@@ -187,14 +211,7 @@
         </picture>
         <figcaption>Illustration on public BTC-USD data with a textbook Donchian breakout rule. Not my strategies or results. One-sided permutation p = 0.010, from 500 shuffles of daily log returns, 17 August 2017 to 27 November 2026. In-sample, on this series only; the third of three textbook rules tested (two moving-average crossovers did not pass).</figcaption>
       </figure>
-      <div class="notes reveal">
-        <p class="notes__label">Research notes · interactive</p>
-        <ul class="notes__list">
-          <li><a href="/research/spread/"><small>01 · Public data</small><b>How uncertainty spreads</b><span>Bitcoin’s return distribution from 1 to 58 days, in 3D: wider than √time, thinner-tailed with time.</span></a></li>
-          <li><a href="/research/calibration/"><small>02 · Public data</small><b>Does 30% mean 30%?</b><span>27,835 National Weather Service rain probabilities scored against what fell in Central Park.</span></a></li>
-          <li><a href="/research/sizing/"><small>03 · Synthetic simulation</small><b>Size, drawdowns, and the kill switch</b><span>A live Monte Carlo of Kelly sizing, drawdown stops, and a statistical no-edge halt.</span></a></li>
-        </ul>
-      </div>
+      <p class="notes__more reveal">See also: <a href="#research">the three interactive research notes</a>, at the top of this page.</p>
     </div>
   </section>
 
