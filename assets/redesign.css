@@ -6,7 +6,14 @@
   .hero__grid { grid-template-columns: minmax(0, 1fr) clamp(17.5rem, 28vw, 25rem); gap: clamp(1.75rem, 2.2vw, 2.5rem); }
   .portrait { width: 100%; justify-self: end; margin-bottom: -2.25rem; }
 }
-@media (max-width: 1079px) { .portrait { order: -1; width: 8.75rem; } .hero__grid { gap: 1.1rem; } }
+@media (max-width: 1079px) {
+  .hero__grid { gap: 1.5rem; }
+  .portrait { order: -1; justify-self: center; width: min(18rem, 66vw); }
+  .portrait img {
+    -webkit-mask-image: linear-gradient(to bottom, #000 86%, #000 90%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 86%, #000 90%, transparent 100%);
+  }
+}
 .hero__title { font-size: clamp(2.2rem, 5.2vw, 4.4rem); }
 .stats--four { margin-top: 2.25rem; }
 @media (min-width: 800px) { .stats--four { grid-template-columns: repeat(4, 1fr); } }
