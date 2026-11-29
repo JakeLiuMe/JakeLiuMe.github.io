@@ -201,6 +201,7 @@
   .stats--four .stat__sub { margin-top: 0.3rem; }
   .hero .asof { margin-top: 0.55rem; }
   .featured .notes__label { margin-top: 1.1rem; }
+  .featured__play { margin-top: 1.1rem; }
 }
 
 /* Interactive ridge in the featured band (static image stays as fallback) */
@@ -226,4 +227,28 @@
   .featured__teaser { aspect-ratio: 4 / 3; }
   .featured__hint { display: none; }
   .featured__cap { left: 0.75rem; bottom: 0.7rem; font-size: 0.64rem; }
+}
+
+/* Featured band: coin-game CTA above the note list */
+.featured__side { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.game-cta { display: flex; gap: 0.9rem; align-items: center; padding: 0.95rem 1.05rem; border-radius: 12px; text-decoration: none; color: var(--cream);
+  background: linear-gradient(120deg, rgba(240,122,95,0.22), rgba(122,31,43,0.35)); border: 1px solid rgba(240,122,95,0.55); transition: background 0.2s ease, border-color 0.2s ease; }
+.game-cta:hover { background: linear-gradient(120deg, rgba(240,122,95,0.32), rgba(122,31,43,0.45)); border-color: #F07A5F; }
+.game-cta__coin { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-family: var(--serif); font-size: 1.35rem; color: #12110F; background: #F07A5F; box-shadow: 0 0 0 4px rgba(240,122,95,0.18); }
+.game-cta__body small { display: block; font-family: var(--mono); font-size: 0.7rem; color: var(--rose); }
+.game-cta__body b { display: block; margin-top: 0.15rem; font-weight: 500; font-size: 1.3rem; letter-spacing: -0.02em; line-height: 1.15; }
+.game-cta__body b::after { content: " →"; color: #F07A5F; }
+.game-cta__body span { display: block; margin-top: 0.25rem; font-family: var(--sans); font-size: 0.8rem; line-height: 1.4; color: var(--cream-dim); }
+@media (min-width: 980px) {
+  .featured__side .notes__list--stack a { padding: 0.6rem 1.05rem 0.65rem; }
+  .featured__side .notes__list--stack b { font-size: 1.05rem; }
+  .featured__side .notes__list--stack span { font-size: 0.76rem; line-height: 1.35; }
+}
+.featured__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.3rem 1.2rem; }
+.featured__play { margin-top: 1.6rem; font-family: var(--sans); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #F07A5F; text-decoration: none; }
+.featured__play:hover { color: var(--cream); }
+@media (max-width: 979px) {
+  .featured__play { display: none; }
+  .featured__side { display: contents; }
+  .game-cta { order: -1; }
 }

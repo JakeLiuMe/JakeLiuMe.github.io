@@ -33,13 +33,15 @@ Writes `assets/img/permutation-test.webp` (2x), `assets/img/permutation-test.png
 
 # Research notes (interactive pages)
 
-Three pages under `/research/`, each reading a small JSON file built from public data or computed in the browser. None of them uses trading data.
+Five pages under `/research/`, each reading a small JSON file built from public data or computed in the browser. None of them uses trading data.
 
 | Page | Data | Built by |
 |---|---|---|
 | `/research/spread/` | Binance BTCUSDT daily closes (CryptoDataDownload), 17 Aug 2017 – 28 Nov 2026, saved as `research/data/btcusdt-daily-20261129.csv` | `research/scripts/spread.py` → `research/data/spread.json` |
 | `/research/calibration/` | NWS GFS and NAM MOS PoP12 for KNYC, plus Central Park ASOS hourly precipitation, both from the Iowa Environmental Mesonet archive, Jan 2023 – Nov 2026 | `research/scripts/calibration.py` → `research/data/calibration.json`, `research/data/calibration-pairs.csv` |
 | `/research/sizing/` | Synthetic only: seeded Monte Carlo (mulberry32, seed 20261129) run in the browser | `assets/research/sizing.js` |
+| `/research/coinflip/` | Game on synthetic flips (seeded, 60% heads) after Haghani & Dewey (2016); Monte Carlo seed 20261129, in the browser | `assets/research/coinflip.js` |
+| `/research/experiment-log/` | Essay; one chart on illustrative synthetic data (seed 20261113), in the browser | `assets/research/explog.js` |
 
 To rebuild from scratch, run these from the repository root:
 

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Write the prediction down first · Research note · Jake Liu</title>
+<meta name="description" content="How I log changes to the systems I run: rationale, predicted outcome, observed outcome and context, written down before the result is known. With notes on a November 2026 Google paper that measures the value of that history.">
+<link rel="canonical" href="https://jakeliu.me/research/experiment-log/">
+<meta name="theme-color" content="#12110F">
+<link rel="preload" href="/assets/fonts/source-serif-4-roman.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/redesign.css">
+<link rel="stylesheet" href="/assets/research/research.css">
+<link rel="stylesheet" href="/assets/research/notes2.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Write the prediction down first · Jake Liu">
+<meta property="og:description" content="An essay on running and logging experiments: predict first, then check.">
+<meta property="og:image" content="https://jakeliu.me/og.png">
+</head>
+<body data-show-trading="true">
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap masthead__inner">
+  <a class="brand" href="/">Jake <em>Liu</em></a>
+  <nav class="r-nav" aria-label="Research notes"><ul>
+    <li><a href="/research/spread/">01 Spread</a></li>
+    <li><a href="/research/calibration/">02 Calibration</a></li>
+    <li><a href="/research/sizing/">03 Sizing</a></li>
+    <li><a href="/research/coinflip/">04 Coin flip</a></li>
+    <li><a href="/research/experiment-log/" aria-current="page">05 Log</a></li>
+    <li><a href="/">Home</a></li>
+  </ul></nav>
+</div></header>
+
+<main id="main">
+  <section class="r-hero"><div class="wrap">
+    <p class="kicker">Research note 05 · Operating practice</p>
+    <span class="rule" aria-hidden="true"></span>
+    <h1>Write the prediction <em>down first.</em></h1>
+    <p class="r-hero__dek">Every change to a system I run gets a log entry before it ships: what changed, why, what I expect it to do, and the conditions it will be judged in. The result goes next to the prediction afterwards, whether I keep the change or not. A November 2026 paper from Google researchers measured what that kind of history is worth.</p>
+    <p class="badge">Essay · chart uses illustrative synthetic data</p>
+    <p class="r-meta"><span>Notes on arXiv:2611.18856</span><span>One chart, 48 synthetic log entries</span><span>About 6 minutes</span></p>
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    <div class="prose">
+      <p>Systems that run every day accumulate changes faster than anyone remembers them. A threshold moves, a retry gets added, a data check gets stricter. Six weeks later the system works, mostly, and nobody can say which of those changes is carrying weight and which is a scar from a problem that no longer exists. The code shows what the system is. It doesn’t show why.</p>
+      <p>So I keep a log alongside the code, and the rule for it is simple: the entry is written before the result is known. It records the change, the reason, a specific prediction, and the context it will be tested in. When the result arrives it goes in the same entry, next to the prediction, including the changes that made things worse.</p>
+
+      <h3>A paper that tested the idea</h3>
+      <p>Xin Yu and colleagues at Google Cloud AI, Google DeepMind and Penn State study automated loops that keep rewriting the harness around a language model: the prompts, tools and code it runs inside. Each rewrite is scored on benchmarks. Their question is what happens when that optimization has to continue on a new model or a new set of tasks. The evolved harness carries over, but as they put it, “the harness alone may not explain why earlier edits were made or how they performed.”</p>
+      <blockquote>“Without this history, target optimization may repeat earlier attempts or change inherited components without knowing their purpose.”<cite>Yu et al., 2026, section 1</cite></blockquote>
+      <p>Their fix is a Self-Improvement Memory, SIM, which “groups edits by recurring harness problem and records their rationale, predicted and observed outcomes, and evaluation context.” Two details are the ones I would underline for any operator. First, timing: “Predictions of which tasks an edit will fix are recorded before evaluation and checked afterward.” Second, failures stay in the record. Only the chosen candidate is logged, “including its measured outcomes even when the edit regresses or fails to fix a predicted task.”</p>
+      <p>The result is not subtle. In their coding experiments, across ten paired runs from independent starting points, continuing with SIM beat continuing with the harness alone in 9 of 10, by a mean of 2.36 points (95% CI 1.05 to 3.68, p = 0.003). The full memory also beat a version that recorded only root causes in all ten of their ablation settings. The history, with predictions and outcomes attached, did measurable work.</p>
+    </div>
+
+    <div class="entry" aria-label="Example log entry, illustrative">
+      <p class="entry__h">Example entry · illustrative, not from a real system</p>
+      <dl>
+        <dt>Change</dt><dd>Reject upstream records older than a freshness limit before they reach the scoring step</dd>
+        <dt>Why</dt><dd>Two incidents this month traced to stale records after an upstream outage recovered</dd>
+        <dt>Predicted</dt><dd>Stale-input alerts go to zero; throughput drops under 1%; no change to output quality</dd>
+        <dt>Context</dt><dd>Weekday load, after the upstream provider’s maintenance window, current config version</dd>
+        <dt>Observed</dt><dd>Alerts went to zero. Throughput dropped 3%, three times the prediction, because one source lags by design</dd>
+        <dt>Decision</dt><dd>Revised: per-source limit instead of one global limit. Prediction miss logged</dd>
+      </dl>
+    </div>
+  </div></section>
+
+  <div class="viz-band" style="padding-top:clamp(2.5rem,6vw,4rem)"><div class="wrap">
+    <figure class="viz" style="margin:0">
+      <div class="viz__bar">
+        <p class="viz__title"><b>Predicted vs. observed effect</b> · 48 logged changes, illustrative units</p>
+        <div class="seg" id="pv-view" role="group" aria-label="Which entries">
+          <button type="button" data-v="all" aria-pressed="true">All</button>
+          <button type="button" data-v="early" aria-pressed="false">First 24</button>
+          <button type="button" data-v="late" aria-pressed="false">Last 24</button>
+        </div>
+      </div>
+      <div class="pv-wrap">
+        <svg class="pv" id="pv" role="img" aria-label="Scatter of synthetic logged changes: predicted effect on the x axis, observed effect on the y axis, with a dashed line where they are equal. Most points fall below the line, and later entries sit closer to it."></svg>
+        <div class="tip" id="pv-tip" role="status"></div>
+      </div>
+      <p class="legend" style="padding:0 1.1rem"><span><i style="background:#F07A5F;height:8px;width:8px;border-radius:50%"></i>Kept</span><span><i style="background:#9ED3DC;height:8px;width:8px;border-radius:50%"></i>Revised</span><span><i style="background:#8E8A84;height:8px;width:8px;border-radius:50%"></i>Reverted</span><span><i style="background:rgba(244,240,230,.5)"></i>Observed = predicted</span></p>
+      <div class="ro" style="margin-top:1rem;grid-template-columns:repeat(3,1fr)">
+        <div><b id="pv-mae"></b><span>Mean gap between predicted and observed</span></div>
+        <div><b id="pv-over"></b><span>Entries where the prediction was too optimistic</span></div>
+        <div><b id="pv-kept"></b><span>Changes kept as shipped</span></div>
+      </div>
+      <p class="viz__foot" style="padding-top:.9rem;border-top:1px solid rgba(244,240,230,.08)"><span><strong>Illustrative synthetic data</strong> · 48 made-up log entries from a seeded generator, built to show the pattern. Not measurements from any system of mine, and not trading results.</span><span>Hover or tap a point</span></p>
+    </figure>
+  </div></div>
+
+  <section class="section"><div class="wrap">
+    <div class="prose">
+      <h3>What the chart is for</h3>
+      <p>Plot every logged change by what you predicted against what you got. Points under the dashed line are changes that did less than promised. In a young log most of them sit there, because nobody writes down a change they expect to fail. That gap is the useful part. You can’t measure your own optimism without written predictions, and you can’t correct for it without measuring it. Switch to the last 24 entries: the cloud tightens toward the line as the log teaches better guesses.</p>
+      <p>The reverted points matter as much as the kept ones. A log that drops failures turns into a highlight reel, and the next person repeats the experiment. The SIM authors keep regressions in the record for the same reason.</p>
+
+      <h3>The rules I keep</h3>
+      <p><b>Predict in numbers, before the run.</b> “Should help” can’t be checked. “Alerts to zero, throughput down less than 1%” can, and it can be wrong, which is the point.</p>
+      <p><b>Record the context.</b> A change that worked on a quiet week can fail on a busy one. The paper stores provenance (domain, benchmark, policy, round) for the same reason: an outcome without its conditions can’t be compared.</p>
+      <p><b>Group by problem, not by date.</b> Six edits to the same failure tell a story that six dated entries hide. SIM is organised around recurring problems for exactly that.</p>
+      <p><b>Never delete a miss.</b> Revert the code, keep the entry. Before touching something inherited, read why it is there.</p>
+    </div>
+
+    <p class="block-title" style="margin-top:3rem">Method</p>
+    <ol class="method">
+      <li><span>The chart is illustrative. 48 synthetic entries come from a seeded generator (mulberry32, seed 20261113), with predictions biased upward early and tightening later, to show the pattern described in the text. No real system’s data is used.</span></li>
+      <li><span>Decision rule for the synthetic entries: kept if the observed effect is at least half the prediction (and at least 0.5), revised if positive but smaller, reverted if zero or negative.</span></li>
+      <li><span>All quotations and figures about the paper come from the arXiv PDF (v1, 13 November 2026), sections 1, 3.3 and 4.3 and appendix E.</span></li>
+    </ol>
+
+    <p class="block-title" style="margin-top:2.5rem">Sources</p>
+    <ul class="sources">
+      <li>Xin Yu et al., “Self-Improvement Memory Enables Continual Recursive Self-Improvement,” arXiv:2611.18856v1 [cs.LG], 13 November 2026: <a href="https://arxiv.org/abs/2611.18856"><code>arxiv.org/abs/2611.18856</code></a></li>
+    </ul>
+
+    <aside class="disclose"><b>Disclosure</b>An essay on operating practice. The example entry and the chart are illustrative, built from synthetic data. They describe no real system, configuration or result of mine, and no trading activity. Views are my own, not my employer’s.</aside>
+
+    <nav class="next" aria-label="More research notes">
+      <a href="/research/coinflip/"><small>Note 04</small><span>← You know the coin is biased</span></a>
+      <a href="/research/sizing/"><small>Note 03</small><span>← Size, drawdowns, and the kill switch</span></a>
+    </nav>
+  </div></section>
+</main>
+<footer class="footer"><div class="wrap footer__inner">
+  <p class="footnote">Essay with an illustrative chart on synthetic data. Not trading results. Views are my own, not my employer’s.</p>
+  <p class="footer__meta"><a href="/">jakeliu.me</a> · Research note 05 · Updated 29 November 2026 · © 2026 Jake Liu</p>
+</div></footer>
+<script src="/assets/research/common.js"></script>
+<script src="/assets/research/explog.js"></script>
+</body>
+</html>

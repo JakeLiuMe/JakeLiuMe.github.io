@@ -95,7 +95,7 @@
 
   <section class="featured" id="research" aria-labelledby="research-title">
     <div class="wrap">
-      <h2 class="notes__label" id="research-title">Research notes · interactive</h2>
+      <div class="featured__head"><h2 class="notes__label" id="research-title">Research notes · interactive</h2><a class="featured__play" href="/research/coinflip/">New: play the 60% coin game →</a></div>
       <div class="featured__grid">
         <div class="featured__teaser" data-ridge-home>
           <picture>
@@ -107,13 +107,20 @@
           <a class="featured__cap" href="/research/spread/">Open the full 3D chart →</a>
           <span class="featured__hint" aria-hidden="true">Drag to rotate</span>
         </div>
-        <ul class="notes__list notes__list--stack">
-          <li><a href="/research/spread/"><small>01 · Public data</small><b>How uncertainty spreads</b><span>Bitcoin’s return distribution from 1 to 58 days, in 3D: wider than √time, thinner-tailed with time.</span></a></li>
-          <li><a href="/research/calibration/"><small>02 · Public data</small><b>Does 30% mean 30%?</b><span>27,835 National Weather Service rain probabilities scored against what fell in Central Park.</span></a></li>
-          <li><a href="/research/sizing/"><small>03 · Synthetic simulation</small><b>Size, drawdowns, and the kill switch</b><span>A live Monte Carlo of Kelly sizing, drawdown stops, and a statistical no-edge halt.</span></a></li>
-        </ul>
+        <div class="featured__side">
+          <a class="game-cta" href="/research/coinflip/">
+            <span class="game-cta__coin" aria-hidden="true">H</span>
+            <span class="game-cta__body"><small>04 · Game · new</small><b>Play the 60% coin game</b><span>$25, a coin that lands heads 60% of the time, and your bet sizing. Then see Kelly play your exact flips.</span></span>
+          </a>
+          <ul class="notes__list notes__list--stack">
+            <li><a href="/research/spread/"><small>01 · Public data</small><b>How uncertainty spreads</b><span>Bitcoin’s return distribution from 1 to 58 days, in 3D: wider than √time, thinner-tailed with time.</span></a></li>
+            <li><a href="/research/calibration/"><small>02 · Public data</small><b>Does 30% mean 30%?</b><span>27,835 National Weather Service rain probabilities scored against what fell in Central Park.</span></a></li>
+            <li><a href="/research/sizing/"><small>03 · Synthetic simulation</small><b>Size, drawdowns, and the kill switch</b><span>A live Monte Carlo of Kelly sizing, drawdown stops, and a statistical no-edge halt.</span></a></li>
+            <li><a href="/research/experiment-log/"><small>05 · Essay</small><b>Write the prediction down first</b><span>How I log every change: rationale, predicted and observed outcome, context.</span></a></li>
+          </ul>
+        </div>
       </div>
-      <p class="featured__note">Research on public data and synthetic simulation. Not trading results.</p>
+      <p class="featured__note">Research on public data, synthetic simulation and a game on synthetic flips. Not trading results.</p>
     </div>
   </section>
 
@@ -214,7 +221,7 @@
         </picture>
         <figcaption>Illustration on public BTC-USD data with a textbook Donchian breakout rule. Not my strategies or results. One-sided permutation p = 0.010, from 500 shuffles of daily log returns, 17 August 2017 to 27 November 2026. In-sample, on this series only; the third of three textbook rules tested (two moving-average crossovers did not pass).</figcaption>
       </figure>
-      <p class="notes__more reveal">See also: <a href="#research">the three interactive research notes</a>, at the top of this page.</p>
+      <p class="notes__more reveal">See also: <a href="#research">the research notes and the 60% coin game</a>, at the top of this page.</p>
     </div>
   </section>
 
