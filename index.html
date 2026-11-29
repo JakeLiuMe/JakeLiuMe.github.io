@@ -86,6 +86,7 @@
         <div class="stat"><dt class="stat__k">Asset classes</dt><dd class="stat__n">6</dd><dd class="stat__sub">Crypto, commodities, FX, rates, weather, sports</dd></div>
         <div class="stat"><dt class="stat__k">Hours a day</dt><dd class="stat__n">24/7</dd><dd class="stat__sub">Weekends included</dd></div>
       </dl>
+      <p class="asof" data-asof hidden></p>
     </div>
   </section>
 
@@ -100,6 +101,21 @@
         <li><span class="controls__n">1</span><span class="controls__k">Account-wide daily stop over the whole book</span></li>
         <li><span class="controls__n">8</span><span class="controls__k">Strategies with a statistical edge halt</span></li>
       </ul>
+      <div class="risk-flow reveal">
+        <p class="risk-flow__label">From signal to ledger</p>
+        <ol class="risk-flow__steps">
+          <li><span class="risk-flow__n">01</span><span class="risk-flow__name">Signal</span></li>
+          <li><span class="risk-flow__n">02</span><span class="risk-flow__name">Pre-trade risk checks</span></li>
+          <li>
+            <span class="risk-flow__n">03</span>
+            <span class="risk-flow__name">Position and daily loss caps</span>
+            <span class="risk-flow__note">23 of 27 strategies, plus one account-wide daily stop</span>
+          </li>
+          <li><span class="risk-flow__n">04</span><span class="risk-flow__name">Execution</span></li>
+          <li><span class="risk-flow__n">05</span><span class="risk-flow__name">Settlement ledger</span></li>
+        </ol>
+        <p class="risk-flow__kill"><span>Kill switch</span> On every strategy. It can halt any step. Eight strategies also have a statistical edge halt; one used it on 17 November 2026.</p>
+      </div>
       <aside class="moment reveal">
         <p class="moment__date">17 November 2026</p>
         <p class="moment__text">One strategy ran its own no-edge test, failed it, and switched itself off. It stays off until I review it. Nobody had to catch it. The control did its job, which is exactly what it was built to do.</p>
@@ -124,8 +140,9 @@
         </div>
       </div>
       <figure class="chart-card">
-        <figcaption class="sr-only">Cumulative settled live trades for the selected range, one line.</figcaption>
-        <div class="chart" data-equity tabindex="0" role="application" aria-label="Cumulative settled trades, line chart. Use the left and right arrow keys to move through the days."></div>
+        <p class="chart-series-label">Settled trades per day</p>
+        <figcaption class="sr-only">Settled trades per day as bars, with a cumulative line, for the selected range. Counts only.</figcaption>
+        <div class="chart" data-equity tabindex="0" role="application" aria-label="Settled trades per day, as bars, with a cumulative line. Use the left and right arrow keys to move through the days."></div>
         <p class="sr-only" data-perf-live aria-live="polite"></p>
       </figure>
       <p class="chart-note">Counts only. Size was scaled in stages.</p>
@@ -155,6 +172,21 @@
           <li><b>Scale</b><span>In stages.</span></li>
         </ol>
       </div>
+    </div>
+  </section>
+
+  <section class="section research" id="method" aria-labelledby="method-title">
+    <div class="wrap">
+      <p class="section__kicker reveal">Method</p>
+      <h2 class="section__title reveal" id="method-title">How I test an idea before it trades</h2>
+      <p class="section__dek reveal">A clean backtest is not a reason to put capital behind a rule. I run the same rule on hundreds of shuffled copies of the same market. If the real path cannot rise out of that cloud, the idea does not earn a place in the book.</p>
+      <figure class="research-chart reveal">
+        <picture>
+          <source type="image/webp" srcset="/assets/img/permutation-test-1x.webp 1008w, /assets/img/permutation-test.webp 2016w" sizes="(min-width: 1120px) 1120px, calc(100vw - 2.5rem)">
+          <img src="/assets/img/permutation-test.png" width="1008" height="513" alt="Permutation test on public Bitcoin prices. A bold red line for a textbook Donchian breakout rule sits above a cloud of 500 gray paths, each the same rule run on a shuffled copy of the daily returns.">
+        </picture>
+        <figcaption>Illustration on public BTC-USD data with a textbook Donchian breakout rule. Not my strategies or results. One-sided permutation p = 0.010, from 500 shuffles of daily log returns, 17 August 2017 to 27 November 2026. In-sample, on this series only.</figcaption>
+      </figure>
     </div>
   </section>
 

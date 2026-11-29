@@ -57,10 +57,12 @@
     const getJson = (url) => fetch(url, { credentials: "same-origin" }).then((res) => (res.ok ? res.json() : null)).catch(() => null);
     Promise.all([getJson("/data/daily.json"), getJson("/data/meta.json")])
       .then(([payload, meta]) => {
+        const metaObj = meta && typeof meta === "object" ? meta : null;
+        try { bindAsof(metaObj); } catch (e) { /* keep the stamp hidden */ }
         const series = normalize(payload);
         if (!series.length) return;
         root.hidden = false;
-        try { bindFigures(series, meta && typeof meta === "object" ? meta : null); } catch (e) { /* static text stays */ }
+        try { bindFigures(series, metaObj); } catch (e) { /* static text stays */ }
         mount(root, series);
       })
       .catch(() => {});
@@ -166,6 +168,22 @@
   const dm = (iso) => { const [, m, d] = iso.split("-").map(Number); return { d, m: m - 1 }; };
   const sum = (rows, key) => rows.reduce((t, r) => t + (r[key] || 0), 0);
 
+  function formatAsof(iso) {
+    if (typeof iso !== "string") return null;
+    const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/);
+    if (!m) return null;
+    return "Last updated " + Number(m[3]) + " " + MONTHS_LONG[Number(m[2]) - 1] + " " + m[1] + ", " + m[4] + " ET";
+  }
+
+  function bindAsof(meta) {
+    const el = document.querySelector("[data-asof]");
+    if (!el || !meta) return;
+    const text = formatAsof(meta.as_of);
+    if (!text) return;
+    el.textContent = text;
+    el.hidden = false;
+  }
+
   function bindFigures(series, meta) {
     const first = series[0].date, last = series[series.length - 1].date;
     const f = dm(first), l = dm(last);
@@ -220,7 +238,8 @@
     tip.hidden = true;
     const tipDate = document.createElement("span");
     const tipValue = document.createElement("strong");
-    tip.append(tipDate, tipValue);
+    const tipCum = document.createElement("span");
+    tip.append(tipDate, tipValue, tipCum);
 
     let mode = "all";
     let view = all;
@@ -246,6 +265,7 @@
       if (geo) {
         geo.cross.setAttribute("visibility", "hidden");
         geo.dot.setAttribute("visibility", "hidden");
+        if (geo.bars) geo.bars.forEach((b) => b.classList.remove("is-on"));
       }
       host.classList.remove("is-scrubbing");
       if (view.length) rest();
@@ -263,11 +283,13 @@
       geo.cross.setAttribute("visibility", "visible");
       geo.dot.setAttribute("transform", "translate(" + x + " " + y + ")");
       geo.dot.setAttribute("visibility", "visible");
+      if (geo.bars) geo.bars.forEach((b, j) => b.classList.toggle("is-on", j === i));
       host.classList.add("is-scrubbing");
       valueEl.textContent = count(p.cum);
       subEl.textContent = pretty(p.date);
       tipDate.textContent = pretty(p.date);
-      tipValue.textContent = count(p.cum);
+      tipValue.textContent = count(p.settled_trades) + " settled trades";
+      tipCum.textContent = count(p.cum) + " cumulative";
       tip.hidden = false;
       const tw = tip.offsetWidth;
       const th = tip.offsetHeight;
@@ -281,7 +303,7 @@
         top = Math.max(0, Math.min(y - th / 2, geo.bottom - th));
       }
       tip.style.transform = "translate(" + Math.round(Math.max(0, Math.min(left, width - tw))) + "px," + Math.round(top) + "px)";
-      if (announce && liveEl) liveEl.textContent = pretty(p.date) + ", " + count(p.cum) + " cumulative trades";
+      if (announce && liveEl) liveEl.textContent = pretty(p.date) + ", " + count(p.settled_trades) + " settled trades, " + count(p.cum) + " cumulative";
     };
 
     const nearest = (clientX) => {
@@ -295,13 +317,16 @@
       width = Math.round(host.clientWidth);
       if (!width) return;
       const compact = width < 560;
-      const height = compact ? 280 : 360;
+      const height = compact ? 340 : 420;
       const left = compact ? 38 : 48;
-      const right = 4;
-      const top = 14;
-      const bottom = 30;
+      const right = 8;
+      const top = 6;
+      const midGap = compact ? 26 : 32;
+      const bottom = 28;
+      const barH = compact ? 96 : 118;
+      const lineTop = top + barH + midGap;
+      const lineH = height - lineTop - bottom;
       const pw = width - left - right;
-      const ph = height - top - bottom;
       const vals = view.map((p) => p.cum);
       let lo = mode === "all" ? 0 : Math.min(...vals);
       let hi = Math.max(...vals);
@@ -312,12 +337,20 @@
       const step = niceStep((hi - lo) / 4);
       const ticks = [];
       for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) ticks.push(Math.round(v * 100) / 100);
-      const y = (v) => top + ph - ((v - lo) / (hi - lo)) * ph;
+      const dailyRaw = Math.max.apply(null, view.map((p) => p.settled_trades).concat([1]));
+      const dailyStep = niceStep(dailyRaw / 2);
+      const dailyMax = Math.max(dailyRaw * 1.12, dailyStep);
+      const dailyTicks = [];
+      for (let v = 0; v <= dailyMax + 1e-9; v += dailyStep) dailyTicks.push(Math.round(v * 100) / 100);
+      const yDaily = (v) => top + barH - (v / dailyMax) * barH;
+      const y = (v) => lineTop + lineH - ((v - lo) / (hi - lo)) * lineH;
       const x = (i) => left + (view.length === 1 ? pw : (i / (view.length - 1)) * pw);
       const pts = view.map((p, i) => [x(i), y(p.cum)]);
       const line = smoothPath(pts);
-      const floor = top + ph;
+      const floor = lineTop + lineH;
       const area = line + "L" + x(view.length - 1) + " " + floor + "L" + x(0) + " " + floor + "Z";
+      const slot = view.length > 1 ? pw / (view.length - 1) : pw;
+      const barW = Math.max(1.2, Math.min(16, slot * 0.62));
 
       const svg = svgEl("svg", { viewBox: "0 0 " + width + " " + height, width: width, height: height, "aria-hidden": "true", focusable: "false" });
       const defs = svgEl("defs", {});
@@ -325,13 +358,18 @@
       grad.append(svgEl("stop", { offset: "0", "stop-color": "#1E5E48", "stop-opacity": "0.2" }), svgEl("stop", { offset: "1", "stop-color": "#1E5E48", "stop-opacity": "0" }));
       defs.append(grad);
       svg.append(defs);
-      for (const v of ticks) {
-        const gy = Math.round(y(v)) + 0.5;
-        svg.append(svgEl("line", { class: "pf-grid", x1: left, x2: width - right, y1: gy, y2: gy }));
-        const label = svgEl("text", { class: "pf-tick", x: left - 10, y: gy + 4, "text-anchor": "end" });
-        label.textContent = axisCount(v);
-        svg.append(label);
-      }
+      const addTicks = (values, yFn, axisTop, axisBot) => {
+        for (const v of values) {
+          const gy = Math.round(yFn(v)) + 0.5;
+          if (gy < axisTop - 1 || gy > axisBot + 1) continue;
+          svg.append(svgEl("line", { class: "pf-grid", x1: left, x2: width - right, y1: gy, y2: gy }));
+          const label = svgEl("text", { class: "pf-tick", x: left - 10, y: gy + 4, "text-anchor": "end" });
+          label.textContent = axisCount(v);
+          svg.append(label);
+        }
+      };
+      addTicks(dailyTicks, yDaily, top, top + barH);
+      addTicks(ticks, y, lineTop, floor);
       const startLabel = svgEl("text", { class: "pf-tick", x: left, y: height - 6, "text-anchor": "start" });
       startLabel.textContent = short(view[0].date);
       const endLabel = svgEl("text", { class: "pf-tick", x: width - right, y: height - 6, "text-anchor": "end" });
@@ -339,12 +377,28 @@
       svg.append(startLabel, endLabel);
       const areaEl = svgEl("path", { class: "pf-area", d: area, fill: "url(#pf-fill)" });
       const lineEl = svgEl("path", { class: "pf-line", d: line });
+      const barGroup = svgEl("g", { class: "pf-bars" });
+      const bars = [];
+      const barFloor = top + barH;
+      for (let i = 0; i < view.length; i++) {
+        const bh = (view[i].settled_trades / dailyMax) * barH;
+        const bx = Math.max(left, Math.min(x(i) - barW / 2, width - right - barW));
+        const bar = svgEl("rect", {
+          class: "pf-bar",
+          x: String(Math.round(bx * 100) / 100),
+          y: String(Math.round((barFloor - bh) * 100) / 100),
+          width: String(Math.round(barW * 100) / 100),
+          height: String(Math.round(Math.max(0, bh) * 100) / 100)
+        });
+        barGroup.append(bar);
+        bars.push(bar);
+      }
       const cross = svgEl("line", { class: "pf-cross", x1: 0, x2: 0, y1: top, y2: floor, visibility: "hidden" });
       const dot = svgEl("g", { class: "pf-dot", visibility: "hidden" });
       dot.append(svgEl("circle", { r: 9, class: "pf-halo" }), svgEl("circle", { r: 4.5, class: "pf-core" }));
-      svg.append(areaEl, lineEl, cross, dot);
+      svg.append(barGroup, areaEl, lineEl, cross, dot);
 
-      geo = { x, y, cross, dot, left, right: width - right, bottom: height, floor };
+      geo = { x, y, cross, dot, bars, left, right: width - right, bottom: height, floor };
       host.replaceChildren(svg, tip);
       host.style.height = height + "px";
       index = -1;

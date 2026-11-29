@@ -1,0 +1,33 @@
+{
+  "source": "CryptoDataDownload, Binance spot BTCUSDT daily",
+  "source_url": "https://www.cryptodatadownload.com/cdd/Binance_BTCUSDT_d.csv",
+  "csv": "research/btcusdt-daily.csv",
+  "date_start": "2017-08-17",
+  "date_end": "2026-11-27",
+  "n_days": 3363,
+  "n_permutations": 500,
+  "seed": 20261128,
+  "method": "Shuffle daily log returns, rebuild the close series, rerun the same rule. One-sided p = (1 + count(perm >= real)) / (N + 1), on terminal cumulative log return.",
+  "strategy": "20/10-day Donchian breakout, long or flat",
+  "p_value": 0.01,
+  "beats": 496,
+  "terminal_log_return": 3.2604,
+  "tried": [
+    {
+      "name": "20/100-day moving-average crossover, long or flat",
+      "p_value": 0.2056,
+      "beats": 398
+    },
+    {
+      "name": "50/200-day moving-average crossover, long or flat",
+      "p_value": 0.5309,
+      "beats": 235
+    },
+    {
+      "name": "20/10-day Donchian breakout, long or flat",
+      "p_value": 0.01,
+      "beats": 496
+    }
+  ],
+  "caveat": "In-sample illustration on one public market. Not a live result and not a result from any live book."
+}
