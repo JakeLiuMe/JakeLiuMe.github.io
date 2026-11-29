@@ -83,3 +83,16 @@
   .cf-bar svg { margin-left: auto; flex: none; }
 }
 @media (prefers-reduced-motion: reduce) { .cf-bar { transition: none; } }
+
+/* Odds slider */
+.cf-odds { display: grid; gap: 0.5rem 1.4rem; align-items: center; padding: 0.9rem 1.1rem 0; }
+@media (min-width: 980px) { .cf-odds { grid-template-columns: minmax(16rem, 1.3fr) auto 1.4fr; } .cf-noedge { grid-column: 1 / -1; } }
+.cf-odds .slider input[type=range] { margin-top: 0.35rem; min-height: 28px; }
+.cf-odds__chips { margin-top: 0; }
+.cf-odds__chips button[aria-pressed="true"] { color: var(--cream); border-color: var(--coral); background: rgba(240,122,95,0.14); }
+.cf-odds__chips button:disabled, .cf-odds input:disabled { opacity: 0.45; cursor: not-allowed; }
+.cf-odds__k { font-family: var(--mono); font-size: 0.74rem; color: var(--cream-dim); }
+.cf-odds.is-locked .cf-odds__s { opacity: 0.55; }
+.cf-noedge { margin: 0; padding: 0.6rem 0.8rem; border-radius: 8px; border: 1px solid rgba(240,122,95,0.5); background: rgba(240,122,95,0.1); font-family: var(--sans); font-size: 0.84rem; font-weight: 600; color: var(--cream); }
+.cf-noedge[hidden] { display: none; }
+.cf-res .cf-noedge:not([hidden]) { margin-top: 0.6rem; display: inline-block; }
