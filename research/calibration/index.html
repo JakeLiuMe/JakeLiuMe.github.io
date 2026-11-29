@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does 30% mean 30%? · Research note · Jake Liu</title>
+<meta name="description" content="Research on public data: a calibration study of 27,835 National Weather Service rain probabilities for Central Park, scored against what fell. Reliability diagram, Brier score and decomposition.">
+<link rel="canonical" href="https://jakeliu.me/research/calibration/">
+<meta name="theme-color" content="#12110F">
+<link rel="preload" href="/assets/fonts/source-serif-4-roman.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/redesign.css">
+<link rel="stylesheet" href="/assets/research/research.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Does 30% mean 30%? · Jake Liu">
+<meta property="og:description" content="Research on public data: calibration of NWS rain probabilities for Central Park.">
+<meta property="og:image" content="https://jakeliu.me/og.png">
+</head>
+<body data-show-trading="true">
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap masthead__inner">
+  <a class="brand" href="/">Jake <em>Liu</em></a>
+  <nav class="r-nav" aria-label="Research notes"><ul>
+    <li><a href="/research/spread/">01 Spread</a></li>
+    <li><a href="/research/calibration/" aria-current="page">02 Calibration</a></li>
+    <li><a href="/research/sizing/">03 Sizing</a></li>
+    <li><a href="/">Home</a></li>
+  </ul></nav>
+</div></header>
+
+<main id="main">
+  <section class="r-hero"><div class="wrap">
+    <p class="kicker">Research note 02 · Forecast quality</p>
+    <span class="rule" aria-hidden="true"></span>
+    <h1>Does 30% <em>mean 30%?</em></h1>
+    <p class="r-hero__dek">A probability is only worth acting on if it is calibrated. I scored nearly four years of the National Weather Service’s public rain forecasts for Central Park against what actually fell, 27,835 forecasts in all. Mostly, 30% does mean 30%. The interesting part is where it doesn’t.</p>
+    <p class="badge">Research on public data · not trading results</p>
+    <p class="r-meta"><span>Forecasts: NWS GFS &amp; NAM MOS, PoP12, KNYC</span><span>Observed: Central Park ASOS hourly precipitation</span><span>Jan 2023 – Nov 2026</span></p>
+  </div></section>
+
+  <div class="viz-band"><div class="wrap">
+    <figure class="viz" style="margin:0">
+      <div class="viz__bar">
+        <p class="viz__title"><b>Reliability diagram</b> · forecast probability vs. observed frequency</p>
+        <div class="seg" id="seg-model" role="group" aria-label="Forecast model">
+          <button type="button" data-v="GFS" aria-pressed="true">GFS MOS</button>
+          <button type="button" data-v="NAM" aria-pressed="false">NAM MOS</button>
+          <button type="button" data-v="both" aria-pressed="false">Both</button>
+        </div>
+      </div>
+      <div class="calib">
+        <div id="rel-host">
+          <svg class="rel" id="rel" role="img" aria-label="Reliability diagram. Points sit close to the diagonal from 20 to 60 percent, and above it from 60 to 90 percent, meaning high-probability forecasts were too cautious."></svg>
+          <div class="tip" id="rel-tip" role="status"></div>
+        </div>
+        <div class="calib__side">
+          <p class="side-h" style="margin-top:.6rem">Brier score, taken apart</p>
+          <div id="decomp"></div>
+          <p class="side-h">How often each probability was issued <span style="letter-spacing:0;text-transform:none;font-weight:400">(log scale)</span></p>
+          <svg class="mini mini--s" id="sharp" role="img" aria-label="Histogram of issued forecast probabilities, log scale. Most forecasts are 0 to 9 percent."></svg>
+        </div>
+      </div>
+      <div class="duo">
+        <div>
+          <h3>Skill fades with lead time</h3>
+          <p>Brier skill score against climatology, by hours ahead. 1 is perfect, 0 is no better than the base rate.</p>
+          <svg class="mini" id="lead" role="img" aria-label="Brier skill score by lead time for GFS and NAM MOS, declining from about 0.6 at 24 hours to about 0.4 to 0.47 at 72 hours."></svg>
+        </div>
+        <div>
+          <h3>The finding</h3>
+          <p class="finding">When GFS MOS said <em>70–79%</em>, it rained <em>85%</em> of the time. The model is underconfident at the top end. Read at face value, those forecasts understate the chance of rain by about 10 points.</p>
+          <p style="margin-top:.8rem">From 424 forecasts, 95% interval 81.4–88.2%. The 30–39% bucket, by contrast, came in at 34.9% against an average forecast of 34.3%.</p>
+        </div>
+      </div>
+      <p class="viz__foot" style="padding-top:.9rem;border-top:1px solid rgba(244,240,230,.08)"><span><strong>Research on public data</strong> · Sources: NWS MOS and Central Park ASOS, via the Iowa Environmental Mesonet archive. Hover a point for its counts.</span></p>
+    </figure>
+  </div></div>
+
+  <section class="section"><div class="wrap">
+    <p class="section__kicker">What it shows</p>
+    <h2 class="section__title">Calibrated in the middle. Too cautious at the top.</h2>
+    <ul class="tiles">
+      <li><b>27,835</b><span>Forecast–outcome pairs scored, GFS and NAM MOS together</span><small>14,040 GFS · 13,795 NAM</small></li>
+      <li><b>0.078</b><span>GFS MOS Brier score, against 0.174 for always forecasting the base rate</span><small>skill score 0.55</small></li>
+      <li><b>22.5%</b><span>Share of 12-hour windows with measurable rain (≥ 0.01 in)</span><small>the base rate</small></li>
+      <li><b>+10.7 pts</b><span>How far rain outran the forecast in the 70–79% bucket (85.1% vs 74.4%)</span><small>GFS MOS, n = 424</small></li>
+    </ul>
+    <div class="cols">
+      <div>
+        <h3>Why calibration, not accuracy</h3>
+        <p>A forecaster who says 70% should be right about 70% of the time, no more and no less. Accuracy alone can’t tell you that. The reliability diagram can: group forecasts by what they said, then check how often the event happened. If the points sit on the diagonal, you can take the number at face value.</p>
+        <p>The Brier score is the mean squared error of a probability. Its decomposition separates the two things that matter. <em>Resolution</em> rewards forecasts that move away from the base rate when they should. <em>Reliability</em> penalises forecasts whose numbers can’t be taken literally. GFS MOS gets most of its score from resolution, and its reliability penalty is tiny (0.0007).</p>
+      </div>
+      <div>
+        <h3>What I take from it</h3>
+        <p>Small average errors can hide large local ones. The overall reliability term is close to zero, yet the 60–89% buckets all came in above forecast, by 6 to 11 points for GFS. If you act on those numbers as stated, you are systematically mispricing one region of the curve.</p>
+        <p>That’s why I check any probability I use bucket by bucket, with confidence intervals, before I trust it. I also check it by lead time, because skill decays: GFS MOS drops from a skill score of 0.62 at 24 hours to 0.47 at 72. A good model at one horizon is not a good model at every horizon.</p>
+      </div>
+    </div>
+
+    <p class="block-title" style="margin-top:3rem">Method</p>
+    <ol class="method">
+      <li><span>Forecasts: every 00Z and 12Z NWS Model Output Statistics (MOS) bulletin for Central Park (KNYC) from the GFS (MAV) and NAM (MET) guidance. I used the 12-hour probability of precipitation (PoP12) at leads of 24, 36, 48, 60 and 72 hours.</span></li>
+      <li><span>Outcomes: Central Park ASOS routine hourly precipitation, summed over the 12 hours ending at each valid time. The event is ≥ 0.01 inch, which is the PoP definition; trace counts as no. Windows with any missing hour (410 forecast rows) were dropped, not filled.</span></li>
+      <li><span>Scoring: forecasts were bucketed in 10-point bins, with Wilson 95% intervals on observed frequency. Brier score and the Murphy decomposition (reliability − resolution + uncertainty) are computed on the bins, so the parts sum to the Brier score only approximately.</span></li>
+      <li><span>Caveats: hourly ASOS reports close at about :51 past the hour, so each window is offset from the official synoptic period by roughly nine minutes. Forecasts from successive runs and leads overlap, so the pairs are not independent and the intervals are optimistic. This covers one station and one period.</span></li>
+    </ol>
+    <ul class="sources">
+      <li>NWS MOS archive, Iowa Environmental Mesonet: <code>mesonet.agron.iastate.edu/cgi-bin/request/mos.py?station=KNYC&amp;model=GFS</code> (and <code>model=NAM</code>)</li>
+      <li>ASOS hourly precipitation, Iowa Environmental Mesonet: <code>mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=NYC&amp;data=p01i</code></li>
+      <li>Rebuild: <code>python research/scripts/calibration.py</code> writes <code>/research/data/calibration.json</code> and the scored pairs, <code>/research/data/calibration-pairs.csv</code>.</li>
+    </ul>
+
+    <aside class="disclose"><b>Disclosure</b>This is a study of public forecasts and public observations, written to show how I evaluate a probability before I rely on it. It is not a trading result or a strategy of mine, and it implies no position in any market.</aside>
+
+    <nav class="next" aria-label="More research notes">
+      <a href="/research/spread/"><small>Note 01</small><span>← How uncertainty spreads</span></a>
+      <a href="/research/sizing/"><small>Note 03</small><span>Size, drawdowns, and the kill switch →</span></a>
+    </nav>
+  </div></section>
+</main>
+<footer class="footer"><div class="wrap footer__inner">
+  <p class="footnote">Research on public data. Not trading results, and not investment advice. Views are my own, not my employer’s.</p>
+  <p class="footer__meta"><a href="/">jakeliu.me</a> · Research note 02 · Updated 29 November 2026 · © 2026 Jake Liu</p>
+</div></footer>
+<script src="/assets/research/common.js"></script>
+<script src="/assets/research/calibration.js"></script>
+</body>
+</html>

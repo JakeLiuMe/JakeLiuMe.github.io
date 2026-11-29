@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How uncertainty spreads · Research note · Jake Liu</title>
+<meta name="description" content="Research on public data: how Bitcoin's return distribution widens and changes shape as the horizon grows, from 3,364 public daily closes. Not trading results.">
+<link rel="canonical" href="https://jakeliu.me/research/spread/">
+<meta name="theme-color" content="#12110F">
+<link rel="preload" href="/assets/fonts/source-serif-4-roman.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/redesign.css">
+<link rel="stylesheet" href="/assets/research/research.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="How uncertainty spreads · Jake Liu">
+<meta property="og:description" content="Research on public data: Bitcoin's return distribution across 1 to 58 day horizons.">
+<meta property="og:image" content="https://jakeliu.me/og.png">
+</head>
+<body data-show-trading="true">
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap masthead__inner">
+  <a class="brand" href="/">Jake <em>Liu</em></a>
+  <nav class="r-nav" aria-label="Research notes"><ul>
+    <li><a href="/research/spread/" aria-current="page">01 Spread</a></li>
+    <li><a href="/research/calibration/">02 Calibration</a></li>
+    <li><a href="/research/sizing/">03 Sizing</a></li>
+    <li><a href="/">Home</a></li>
+  </ul></nav>
+</div></header>
+
+<main id="main">
+  <section class="r-hero"><div class="wrap">
+    <p class="kicker">Research note 01 · Distributions</p>
+    <span class="rule" aria-hidden="true"></span>
+    <h1>How uncertainty <em>spreads.</em></h1>
+    <p class="r-hero__dek">Every price forecast is really a distribution, and that distribution changes as the horizon gets longer. Here are 3,364 public Bitcoin daily closes showing how it changes: it gets wider faster than the textbook square-root-of-time rule says, and it loses its fat tails along the way.</p>
+    <p class="badge">Research on public data · not trading results</p>
+    <p class="r-meta"><span>Data: Binance BTCUSDT daily, 17 Aug 2017 – 28 Nov 2026</span><span>Horizons: 1 to 58 days</span><span>Fetched 29 Nov 2026</span></p>
+  </div></section>
+
+  <div class="viz-band"><div class="wrap">
+    <figure class="viz" style="margin:0">
+      <div class="viz__bar">
+        <p class="viz__title"><b>Distribution of BTC returns</b> · front = 1 day, back = 58 days</p>
+        <div class="ctrls">
+          <div class="seg" id="seg-regime" role="group" aria-label="Sample">
+            <button type="button" data-v="full" aria-pressed="true">Full history</button>
+            <button type="button" data-v="last3" aria-pressed="false">Last 3 years</button>
+          </div>
+          <div class="seg" id="seg-scale" role="group" aria-label="Height scale">
+            <button type="button" data-v="sqrt" aria-pressed="true">√ scale</button>
+            <button type="button" data-v="lin" aria-pressed="false">Linear</button>
+          </div>
+        </div>
+      </div>
+      <canvas class="viz__canvas" id="ridge" role="img" aria-label="Three-dimensional ridge of 20 probability density curves for Bitcoin returns over horizons from 1 to 58 days. The 1-day curve at the front is tall and narrow; curves further back are wider and flatter. Thin resampled price paths fan out across the floor."></canvas>
+      <div class="tip" id="ridge-tip" role="status"></div>
+      <div class="viz__foot">
+        <div class="legend">
+          <span><i style="background:linear-gradient(90deg,#F07A5F,#9E9892,#9ED3DC)"></i>Density, 1 → 58 days</span>
+          <span><i style="background:#E4B7BE"></i>Actual 5th–95th percentile</span>
+          <span><i style="background:repeating-linear-gradient(90deg,#F4F0E6 0 3px,transparent 3px 7px)"></i>√time normal, same 1-day vol</span>
+          <span><i style="background:#9ED3DC;opacity:.6"></i>Resampled paths</span>
+        </div>
+        <span>Drag to rotate · hover a curve for its numbers</span>
+      </div>
+      <div class="duo">
+        <div>
+          <h3>Spread vs. horizon</h3>
+          <p>Actual standard deviation of log returns (coral) against the √time rule (dashed).</p>
+          <svg class="mini" id="mini-sd" role="img" aria-label="Standard deviation of returns by horizon, actual versus square-root-of-time."></svg>
+        </div>
+        <div>
+          <h3>Tail weight vs. horizon</h3>
+          <p>Excess kurtosis. Zero means normal tails; higher means more extreme days than a bell curve would predict.</p>
+          <svg class="mini" id="mini-k" role="img" aria-label="Excess kurtosis by horizon, falling from about 16 at one day toward zero."></svg>
+        </div>
+      </div>
+      <p class="viz__foot" style="padding-top:.9rem;border-top:1px solid rgba(244,240,230,.08)"><span><strong>Research on public data</strong> · Source: CryptoDataDownload, Binance spot BTCUSDT daily bars. Not my strategies or results.</span></p>
+    </figure>
+  </div></div>
+
+  <section class="section"><div class="wrap">
+    <p class="section__kicker">What it shows</p>
+    <h2 class="section__title">Wider than √time. Thinner tails with time.</h2>
+    <ul class="tiles">
+      <li><b>3.53%</b><span>Standard deviation of a 1-day log return, full history</span><small>3,363 daily returns</small></li>
+      <li><b>+12%</b><span>How much wider the 58-day spread is than √time predicts (30.2% vs 26.9%)</span><small>variance ratio 1.26</small></li>
+      <li><b>15.9 → 0.6</b><span>Excess kurtosis from 1 day to 58 days. The fat tails fade as days add up</span><small>normal = 0</small></li>
+      <li><b>−34% / +78%</b><span>Middle 90% of 58-day price changes, full history</span><small>5th and 95th percentiles</small></li>
+    </ul>
+    <div class="cols">
+      <div>
+        <h3>Why the spread matters</h3>
+        <p>Most risk models start by assuming that volatility grows with the square root of time. If daily moves were independent, a 58-day spread would be √58 times the 1-day spread. Over the full history, it is about 12% wider than that. Moves have tended to run in the same direction, so a model that scales 1-day risk out to two months understates how far price can travel.</p>
+        <p>Switch to the last three years and the gap shrinks to about 5% (variance ratio 1.10). The answer depends on the regime you measure it in, and that is the point: horizon scaling is something to measure, not assume.</p>
+      </div>
+      <div>
+        <h3>Why the shape matters</h3>
+        <p>At one day, the distribution is sharp and fat-tailed. Excess kurtosis is about 16, driven by days like 12 March 2020, when the close fell about 40%. A normal model would treat a move like that as practically impossible. By 58 days, excess kurtosis is close to zero and the curve looks much more like a bell.</p>
+        <p>So short-horizon risk is mostly a tail problem, and long-horizon risk is mostly a width problem. They need different controls. Short horizons call for hard per-day loss limits and gap protection. Long horizons call for exposure limits sized to the measured spread, not the scaled one.</p>
+      </div>
+    </div>
+
+    <p class="block-title" style="margin-top:3rem">Method</p>
+    <ol class="method">
+      <li><span>Pulled every Binance BTCUSDT daily close from CryptoDataDownload (public, no key) and saved the raw file with this page: <code>/research/data/btcusdt-daily-20261129.csv</code>.</span></li>
+      <li><span>For each horizon <em>h</em> of 1, 4, 7 … 58 days, took every overlapping <em>h</em>-day log return and estimated its density with an adaptive Gaussian kernel (Abramson), which keeps the sparse tails smooth.</span></li>
+      <li><span>Compared the actual standard deviation with σ₁·√<em>h</em>, and the actual 5th–95th percentiles with a normal band of ±1.645·σ₁·√<em>h</em>.</span></li>
+      <li><span>Drew the floor paths with a stationary block bootstrap of the real daily returns (mean block of 5 days, fixed seed 20261129). Each path is the actual history reshuffled, not a forecast.</span></li>
+      <li><span>Caveats: overlapping windows are strongly autocorrelated, so the variance ratios carry wide error bands. This uses one asset over one period. It describes the past and makes no claim about the future.</span></li>
+    </ol>
+    <p class="sources">Rebuild: <code>python research/scripts/spread.py</code> writes <code>/research/data/spread.json</code>, which this chart reads directly.</p>
+
+    <aside class="disclose"><b>Disclosure</b>This is research on public market data, written to show how I think about distributions and risk. It is not a trading result, a signal, or a strategy of mine. No positions, returns, or account figures appear here.</aside>
+
+    <nav class="next" aria-label="More research notes">
+      <a href="/research/calibration/"><small>Note 02</small><span>Does 30% mean 30%? Calibration →</span></a>
+      <a href="/research/sizing/"><small>Note 03</small><span>Size, drawdowns, and the kill switch →</span></a>
+    </nav>
+  </div></section>
+</main>
+<footer class="footer"><div class="wrap footer__inner">
+  <p class="footnote">Research on public data. Not trading results, and not investment advice. Views are my own, not my employer’s.</p>
+  <p class="footer__meta"><a href="/">jakeliu.me</a> · Research note 01 · Updated 29 November 2026 · © 2026 Jake Liu</p>
+</div></footer>
+<script src="/assets/research/common.js"></script>
+<script src="/assets/research/spread.js"></script>
+</body>
+</html>

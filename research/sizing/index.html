@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Size, drawdowns, and the kill switch · Research note · Jake Liu</title>
+<meta name="description" content="A Monte Carlo on synthetic data: how bet size drives growth and drawdowns, and how a drawdown stop and a statistical no-edge halt behave when an edge disappears. Simulation, not trading results.">
+<link rel="canonical" href="https://jakeliu.me/research/sizing/">
+<meta name="theme-color" content="#12110F">
+<link rel="preload" href="/assets/fonts/source-serif-4-roman.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/redesign.css">
+<link rel="stylesheet" href="/assets/research/research.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Size, drawdowns, and the kill switch · Jake Liu">
+<meta property="og:description" content="Simulation on synthetic data: Kelly fractions, drawdowns, and kill switches.">
+<meta property="og:image" content="https://jakeliu.me/og.png">
+</head>
+<body data-show-trading="true">
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap masthead__inner">
+  <a class="brand" href="/">Jake <em>Liu</em></a>
+  <nav class="r-nav" aria-label="Research notes"><ul>
+    <li><a href="/research/spread/">01 Spread</a></li>
+    <li><a href="/research/calibration/">02 Calibration</a></li>
+    <li><a href="/research/sizing/" aria-current="page">03 Sizing</a></li>
+    <li><a href="/">Home</a></li>
+  </ul></nav>
+</div></header>
+
+<main id="main">
+  <section class="r-hero"><div class="wrap">
+    <p class="kicker">Research note 03 · Risk control</p>
+    <span class="rule" aria-hidden="true"></span>
+    <h1>Size, drawdowns, and <em>the kill switch.</em></h1>
+    <p class="r-hero__dek">An edge tells you which way to lean. Size decides whether you survive long enough to collect it. This is a Monte Carlo of 1,200 synthetic bettors over 1,500 bets each. It shows what over-sizing costs, and what happens when an edge quietly disappears halfway through.</p>
+    <p class="badge">Simulation on synthetic data · not trading results</p>
+    <p class="r-meta"><span>Even-money binary bets</span><span>1,200 paths × 1,500 bets, seed 20261129</span><span>Runs live in your browser</span></p>
+  </div></section>
+
+  <div class="viz-band"><div class="wrap">
+    <figure class="viz" style="margin:0">
+      <div class="viz__bar">
+        <p class="viz__title"><b>Bankroll fan chart</b> · 5th–95th and 25th–75th percentiles, median, sample paths</p>
+        <div class="ctrls">
+          <div class="seg" id="seg-scen" role="group" aria-label="Scenario">
+            <button type="button" data-v="stable" aria-pressed="false">Edge holds</button>
+            <button type="button" data-v="decay" aria-pressed="true">Edge disappears at bet 500</button>
+          </div>
+          <div class="seg" id="seg-ctl" role="group" aria-label="Controls">
+            <button type="button" data-v="none" aria-pressed="false">No controls</button>
+            <button type="button" data-v="dd" aria-pressed="false">Drawdown stop</button>
+            <button type="button" data-v="cusum" aria-pressed="true">No-edge halt</button>
+            <button type="button" data-v="both" aria-pressed="false">Both</button>
+          </div>
+        </div>
+      </div>
+      <div class="sliders">
+        <div class="slider"><label for="s-k">Bet size <output id="s-k-o"></output></label><input id="s-k" type="range" min="0.1" max="2.2" step="0.05" value="0.5"></div>
+        <div class="slider"><label for="s-p">Win probability (synthetic) <output id="s-p-o"></output></label><input id="s-p" type="range" min="0.51" max="0.6" step="0.005" value="0.55"></div>
+        <div class="slider"><label for="s-dd">Drawdown stop <output id="s-dd-o"></output></label><input id="s-dd" type="range" min="0.1" max="0.7" step="0.05" value="0.5"></div>
+        <div class="slider"><label for="s-h">No-edge halt threshold (CUSUM) <output id="s-h-o"></output></label><input id="s-h" type="range" min="2" max="10" step="0.5" value="5"></div>
+      </div>
+      <svg class="fan" id="fan" role="img" aria-label="Fan chart of simulated bankroll paths on a log scale, with percentile bands and a median line. When the edge disappears at bet 500, controlled paths halt and flatten."></svg>
+      <div class="ro" aria-live="polite">
+        <div><b id="ro-f"></b><span>Stake per bet, as a share of bankroll</span></div>
+        <div><b id="ro-med"></b><span>Median ending index</span><small>no controls: <i id="ro-med-b"></i></small></div>
+        <div><b id="ro-p5"></b><span>5th-percentile ending index</span><small>no controls: <i id="ro-p5-b"></i></small></div>
+        <div><b id="ro-dd"></b><span>Median worst drawdown per path</span><small>no controls: <i id="ro-dd-b"></i></small></div>
+        <div><b id="ro-halt"></b><span>Paths halted by a control</span></div>
+        <div><b id="ro-early"></b><span>Halted while the edge was still real (false alarms)</span></div>
+        <div><b id="ro-late"></b><span>Median time to halt once the edge is gone</span></div>
+      </div>
+      <div class="duo">
+        <div>
+          <h3>Growth vs. bet size</h3>
+          <p>Expected log growth per bet as a share of the maximum, from the Kelly formula for the chosen win probability. Past 2× Kelly, growth turns negative.</p>
+          <svg class="mini" id="growth" role="img" aria-label="Growth rate against Kelly fraction: an arch peaking at 1 times Kelly and crossing zero near 2 times."></svg>
+        </div>
+        <div>
+          <h3>Worst drawdown per path</h3>
+          <p>Distribution of each path’s deepest peak-to-trough loss. Coral is the current setting; grey is the same bets with no controls.</p>
+          <svg class="mini" id="dd" role="img" aria-label="Histogram of maximum drawdowns, current settings against no controls."></svg>
+        </div>
+      </div>
+      <p class="viz__foot" style="padding-top:.9rem;border-top:1px solid rgba(244,240,230,.08)"><span><strong>Simulation on synthetic data</strong> · Model outputs from seeded random numbers. No market data, no positions, not trading results.</span><span>Dashed line: median with no controls</span></p>
+    </figure>
+  </div></div>
+
+  <section class="section"><div class="wrap">
+    <p class="section__kicker">What it shows</p>
+    <h2 class="section__title">Size below Kelly. Halt on evidence, not on hope.</h2>
+    <ul class="tiles">
+      <li><b>~75%</b><span>Share of maximum growth kept at half Kelly, for about half the volatility</span><small>textbook result, small-edge limit</small></li>
+      <li><b>~2×</b><span>Kelly multiple where expected growth falls to zero, even with a real edge</span><small>see the growth curve</small></li>
+      <li><b>2</b><span>Independent controls: a drawdown stop on losses, a statistical halt on evidence</span><small>they catch different failures</small></li>
+      <li><b>0</b><span>Real trades, positions or returns used on this page</span><small>synthetic data only</small></li>
+    </ul>
+    <div class="cols">
+      <div>
+        <h3>Why size below Kelly</h3>
+        <p>Kelly sizing maximises long-run growth, but only if you know your edge exactly. You never do. Overestimate it and you are over-sized, and over-sizing is the expensive side of the curve: 2× Kelly gives up all the growth with far more risk. Half Kelly keeps about three-quarters of the growth at roughly half the volatility, and it leaves room for being wrong about the inputs.</p>
+        <p>Move the bet-size slider and watch the fan. With the edge holding, going from 0.5× to 1× Kelly lifts the median, but the 5th-percentile path ends about 70% lower and the median worst drawdown deepens from 66% to 93%. If the edge then disappears, full Kelly ends near zero.</p>
+      </div>
+      <div>
+        <h3>Why the halt is statistical</h3>
+        <p>Edges decay. When one does, nothing breaks. You just keep paying a little on every trade. A drawdown stop catches this eventually, but only after the loss has already happened. Set it tight enough to matter and it also fires on ordinary bad luck: switch to “Drawdown stop” and look at the false-alarm readout.</p>
+        <p>The no-edge halt is a CUSUM test, Page’s sequential detector for a change in a process. It keeps a running log-likelihood ratio of “edge as designed” against “no edge” and halts once the evidence crosses a threshold. A higher threshold means fewer false alarms but slower detection. That trade-off has to be chosen deliberately, and the readouts above show both sides. The principle mirrors my own book: a kill switch on every strategy, loss caps, and statistical halts that switch a strategy off until I review it.</p>
+      </div>
+    </div>
+
+    <p class="block-title" style="margin-top:3rem">Method</p>
+    <ol class="method">
+      <li><span>Each bet is an even-money binary outcome with a synthetic win probability (default 0.55). Kelly stake is <code>f* = 2p − 1</code>; the bet is a chosen fraction of that, compounded on current bankroll.</span></li>
+      <li><span>1,200 paths × 1,500 bets from one seeded generator (mulberry32, seed 20261129). Every setting reuses the same random draws, so differences come from the settings alone.</span></li>
+      <li><span>In the decay scenario, the win probability drops to 0.48 at bet 500. The controls don’t know when that happens.</span></li>
+      <li><span>Drawdown stop: halt when bankroll falls the chosen percentage below its running peak. No-edge halt: one-sided Bernoulli CUSUM, <code>S = max(0, S + log(p₀/p₁))</code> on a win or <code>log((1−p₀)/(1−p₁))</code> on a loss, with p₁ as designed and p₀ = 0.5; halt when S crosses the threshold. A halted path stops betting and its bankroll freezes.</span></li>
+      <li><span>Caveats: real returns are not even-money coin flips. They have fat tails, correlation and costs, which make every result here look better than reality. The growth curve is the closed-form expectation, not a simulation.</span></li>
+    </ol>
+
+    <aside class="disclose"><b>Disclosure</b>Simulation on synthetic data. Every figure on this page is a model output from seeded random numbers. None of it is a trading result, a backtest of a strategy of mine, or a description of my account. The page explains the reasoning behind risk controls, not their settings on any live book.</aside>
+
+    <nav class="next" aria-label="More research notes">
+      <a href="/research/spread/"><small>Note 01</small><span>← How uncertainty spreads</span></a>
+      <a href="/research/calibration/"><small>Note 02</small><span>← Does 30% mean 30%?</span></a>
+    </nav>
+  </div></section>
+</main>
+<footer class="footer"><div class="wrap footer__inner">
+  <p class="footnote">Simulation on synthetic data. Not trading results, and not investment advice. Views are my own, not my employer’s.</p>
+  <p class="footer__meta"><a href="/">jakeliu.me</a> · Research note 03 · Updated 29 November 2026 · © 2026 Jake Liu</p>
+</div></footer>
+<script src="/assets/research/common.js"></script>
+<script src="/assets/research/sizing.js"></script>
+</body>
+</html>

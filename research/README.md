@@ -30,3 +30,21 @@ From the repository root, with Python 3, matplotlib, numpy, and Pillow:
     python research/permutation_test.py
 
 Writes `assets/img/permutation-test.webp` (2x), `assets/img/permutation-test.png` (1x fallback), and updates `permutation_summary.json`. The generator uses a fixed seed (20261128) so the paths and p-value are reproducible.
+
+# Research notes (interactive pages)
+
+Three pages under `/research/`, each reading a small JSON file built from public data or computed in the browser. None of them uses trading data.
+
+| Page | Data | Built by |
+|---|---|---|
+| `/research/spread/` | Binance BTCUSDT daily closes (CryptoDataDownload), 17 Aug 2017 – 28 Nov 2026, saved as `research/data/btcusdt-daily-20261129.csv` | `research/scripts/spread.py` → `research/data/spread.json` |
+| `/research/calibration/` | NWS GFS and NAM MOS PoP12 for KNYC, plus Central Park ASOS hourly precipitation, both from the Iowa Environmental Mesonet archive, Jan 2023 – Nov 2026 | `research/scripts/calibration.py` → `research/data/calibration.json`, `research/data/calibration-pairs.csv` |
+| `/research/sizing/` | Synthetic only: seeded Monte Carlo (mulberry32, seed 20261129) run in the browser | `assets/research/sizing.js` |
+
+To rebuild from scratch, run these from the repository root:
+
+    sh research/scripts/fetch_public_data.sh   # downloads raw inputs to research/data/raw/ (not committed)
+    python research/scripts/spread.py
+    python research/scripts/calibration.py
+
+You need Python 3 with numpy and pandas. The chart code is plain JavaScript with no dependencies, in `assets/research/`.

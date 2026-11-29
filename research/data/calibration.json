@@ -1,0 +1,349 @@
+{
+ "meta": {
+  "title": "NWS MOS PoP12 calibration, New York Central Park",
+  "forecast_source": "NWS GFS MOS (MAV) and NAM MOS (MET) for KNYC, archived by Iowa Environmental Mesonet: https://mesonet.agron.iastate.edu/cgi-bin/request/mos.py",
+  "obs_source": "Central Park ASOS (NYC) routine hourly precipitation p01i, Iowa Environmental Mesonet: https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py",
+  "event": ">= 0.01 inch measured in the 12 hours ending at the forecast valid time (trace counted as no)",
+  "runs": "00Z and 12Z cycles, PoP12 at leads of 24, 36, 48, 60 and 72 hours",
+  "window": "2023-01-02 to 2026-11-29 (UTC valid times)",
+  "dropped_incomplete_windows": 410
+ },
+ "models": {
+  "GFS": {
+   "n": 14040,
+   "base_rate": 0.225,
+   "brier": 0.0784,
+   "brier_climatology": 0.1744,
+   "bss": 0.5505,
+   "reliability": 0.00073,
+   "resolution": 0.09637,
+   "uncertainty": 0.17438,
+   "bins": [
+    {
+     "bin": 0,
+     "lo": 0,
+     "hi": 10,
+     "n": 7728,
+     "hits": 124,
+     "mean_fc": 0.0258,
+     "obs": 0.016,
+     "ci_lo": 0.0135,
+     "ci_hi": 0.0191
+    },
+    {
+     "bin": 1,
+     "lo": 10,
+     "hi": 20,
+     "n": 1370,
+     "hits": 148,
+     "mean_fc": 0.1386,
+     "obs": 0.108,
+     "ci_lo": 0.0927,
+     "ci_hi": 0.1256
+    },
+    {
+     "bin": 2,
+     "lo": 20,
+     "hi": 30,
+     "n": 925,
+     "hits": 217,
+     "mean_fc": 0.2403,
+     "obs": 0.2346,
+     "ci_lo": 0.2084,
+     "ci_hi": 0.263
+    },
+    {
+     "bin": 3,
+     "lo": 30,
+     "hi": 40,
+     "n": 722,
+     "hits": 252,
+     "mean_fc": 0.3429,
+     "obs": 0.349,
+     "ci_lo": 0.3151,
+     "ci_hi": 0.3845
+    },
+    {
+     "bin": 4,
+     "lo": 40,
+     "hi": 50,
+     "n": 630,
+     "hits": 288,
+     "mean_fc": 0.4441,
+     "obs": 0.4571,
+     "ci_lo": 0.4186,
+     "ci_hi": 0.4962
+    },
+    {
+     "bin": 5,
+     "lo": 50,
+     "hi": 60,
+     "n": 577,
+     "hits": 312,
+     "mean_fc": 0.5441,
+     "obs": 0.5407,
+     "ci_lo": 0.4999,
+     "ci_hi": 0.581
+    },
+    {
+     "bin": 6,
+     "lo": 60,
+     "hi": 70,
+     "n": 504,
+     "hits": 353,
+     "mean_fc": 0.6435,
+     "obs": 0.7004,
+     "ci_lo": 0.659,
+     "ci_hi": 0.7388
+    },
+    {
+     "bin": 7,
+     "lo": 70,
+     "hi": 80,
+     "n": 424,
+     "hits": 361,
+     "mean_fc": 0.7443,
+     "obs": 0.8514,
+     "ci_lo": 0.8144,
+     "ci_hi": 0.8821
+    },
+    {
+     "bin": 8,
+     "lo": 80,
+     "hi": 90,
+     "n": 408,
+     "hits": 370,
+     "mean_fc": 0.8467,
+     "obs": 0.9069,
+     "ci_lo": 0.8747,
+     "ci_hi": 0.9314
+    },
+    {
+     "bin": 9,
+     "lo": 90,
+     "hi": 100,
+     "n": 752,
+     "hits": 734,
+     "mean_fc": 0.964,
+     "obs": 0.9761,
+     "ci_lo": 0.9625,
+     "ci_hi": 0.9848
+    }
+   ]
+  },
+  "NAM": {
+   "n": 13795,
+   "base_rate": 0.2255,
+   "brier": 0.0857,
+   "brier_climatology": 0.1747,
+   "bss": 0.5091,
+   "reliability": 0.00073,
+   "resolution": 0.08926,
+   "uncertainty": 0.17466,
+   "bins": [
+    {
+     "bin": 0,
+     "lo": 0,
+     "hi": 10,
+     "n": 6710,
+     "hits": 110,
+     "mean_fc": 0.0395,
+     "obs": 0.0164,
+     "ci_lo": 0.0136,
+     "ci_hi": 0.0197
+    },
+    {
+     "bin": 1,
+     "lo": 10,
+     "hi": 20,
+     "n": 2152,
+     "hits": 198,
+     "mean_fc": 0.1356,
+     "obs": 0.092,
+     "ci_lo": 0.0805,
+     "ci_hi": 0.105
+    },
+    {
+     "bin": 2,
+     "lo": 20,
+     "hi": 30,
+     "n": 919,
+     "hits": 223,
+     "mean_fc": 0.2401,
+     "obs": 0.2427,
+     "ci_lo": 0.216,
+     "ci_hi": 0.2714
+    },
+    {
+     "bin": 3,
+     "lo": 30,
+     "hi": 40,
+     "n": 789,
+     "hits": 269,
+     "mean_fc": 0.3429,
+     "obs": 0.3409,
+     "ci_lo": 0.3087,
+     "ci_hi": 0.3747
+    },
+    {
+     "bin": 4,
+     "lo": 40,
+     "hi": 50,
+     "n": 641,
+     "hits": 292,
+     "mean_fc": 0.4425,
+     "obs": 0.4555,
+     "ci_lo": 0.4174,
+     "ci_hi": 0.4942
+    },
+    {
+     "bin": 5,
+     "lo": 50,
+     "hi": 60,
+     "n": 550,
+     "hits": 314,
+     "mean_fc": 0.5429,
+     "obs": 0.5709,
+     "ci_lo": 0.5292,
+     "ci_hi": 0.6116
+    },
+    {
+     "bin": 6,
+     "lo": 60,
+     "hi": 70,
+     "n": 483,
+     "hits": 325,
+     "mean_fc": 0.642,
+     "obs": 0.6729,
+     "ci_lo": 0.6298,
+     "ci_hi": 0.7132
+    },
+    {
+     "bin": 7,
+     "lo": 70,
+     "hi": 80,
+     "n": 444,
+     "hits": 350,
+     "mean_fc": 0.7452,
+     "obs": 0.7883,
+     "ci_lo": 0.7479,
+     "ci_hi": 0.8237
+    },
+    {
+     "bin": 8,
+     "lo": 80,
+     "hi": 90,
+     "n": 434,
+     "hits": 382,
+     "mean_fc": 0.8465,
+     "obs": 0.8802,
+     "ci_lo": 0.8462,
+     "ci_hi": 0.9074
+    },
+    {
+     "bin": 9,
+     "lo": 90,
+     "hi": 100,
+     "n": 673,
+     "hits": 648,
+     "mean_fc": 0.9594,
+     "obs": 0.9629,
+     "ci_lo": 0.9457,
+     "ci_hi": 0.9747
+    }
+   ]
+  }
+ },
+ "by_lead": {
+  "GFS": [
+   {
+    "lead": 24,
+    "n": 2810,
+    "brier": 0.0658,
+    "bss": 0.6228
+   },
+   {
+    "lead": 36,
+    "n": 2809,
+    "brier": 0.071,
+    "bss": 0.5922
+   },
+   {
+    "lead": 48,
+    "n": 2808,
+    "brier": 0.0789,
+    "bss": 0.5471
+   },
+   {
+    "lead": 60,
+    "n": 2807,
+    "brier": 0.0839,
+    "bss": 0.5195
+   },
+   {
+    "lead": 72,
+    "n": 2806,
+    "brier": 0.0923,
+    "bss": 0.471
+   }
+  ],
+  "NAM": [
+   {
+    "lead": 24,
+    "n": 2759,
+    "brier": 0.0682,
+    "bss": 0.6097
+   },
+   {
+    "lead": 36,
+    "n": 2759,
+    "brier": 0.0786,
+    "bss": 0.5491
+   },
+   {
+    "lead": 48,
+    "n": 2759,
+    "brier": 0.0835,
+    "bss": 0.5219
+   },
+   {
+    "lead": 60,
+    "n": 2759,
+    "brier": 0.0951,
+    "bss": 0.4558
+   },
+   {
+    "lead": 72,
+    "n": 2759,
+    "brier": 0.1033,
+    "bss": 0.409
+   }
+  ]
+ },
+ "sharpness": {
+  "GFS": [
+   7728,
+   1370,
+   925,
+   722,
+   630,
+   577,
+   504,
+   424,
+   408,
+   752
+  ],
+  "NAM": [
+   6710,
+   2152,
+   919,
+   789,
+   641,
+   550,
+   483,
+   444,
+   434,
+   673
+  ]
+ }
+}

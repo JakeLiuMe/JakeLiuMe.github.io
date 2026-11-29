@@ -153,3 +153,15 @@
   letter-spacing: 0.01em;
   color: var(--cream-dim);
 }
+
+/* Research notes links (home, Method section) */
+.notes { margin-top: 2.5rem; }
+.notes__label { font-family: var(--sans); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--rose); }
+.notes__list { list-style: none; padding: 0; margin: 0.8rem 0 0; display: grid; gap: 1px; background: var(--line-dark); border: 1px solid var(--line-dark); }
+@media (min-width: 860px) { .notes__list { grid-template-columns: repeat(3, 1fr); } }
+.notes__list a { display: block; height: 100%; padding: 1.15rem 1.15rem 1.25rem; background: var(--ink); color: var(--cream); text-decoration: none; transition: background 0.2s ease; }
+.notes__list a:hover { background: #1d1a17; }
+.notes__list small { font-family: var(--mono); font-size: 0.7rem; color: var(--cream-dim); }
+.notes__list b { display: block; margin-top: 0.45rem; font-weight: 500; font-size: 1.3rem; letter-spacing: -0.02em; line-height: 1.2; }
+.notes__list b::after { content: " →"; color: var(--rose); }
+.notes__list span { display: block; margin-top: 0.45rem; font-family: var(--sans); font-size: 0.82rem; line-height: 1.45; color: var(--cream-dim); }
