@@ -28,6 +28,7 @@
   };
   // Segmented control: buttons with data-v inside el; cb(value)
   R.seg = (el, cb) => {
+    if (!el) return;
     el.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
       el.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));

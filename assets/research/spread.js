@@ -1,5 +1,6 @@
 /* 3D density ridge: how BTC's return distribution spreads with horizon. Public data. */
 (async function () {
+  if (!document.getElementById('ridge')) return;
   const data = await (await fetch('/research/data/spread.json')).json();
   const cv = document.getElementById('ridge'), ctx = cv.getContext('2d');
   const host = cv.parentElement, tip = document.getElementById('ridge-tip');
@@ -29,9 +30,10 @@
     pts.push(proj(0, hgt(peakAll), 0, yaw));
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
     const bw = Math.max(...xs) - Math.min(...xs), bh = Math.max(...ys) - Math.min(...ys);
-    const padX = W < 600 ? 14 : 70, padT = W < 600 ? 24 : 40, padB = 34;
-    const sc = Math.min((W - 2 * padX) / bw, (H - padT - padB) / bh);
-    fit = { sc, cx: W / 2 - ((Math.min(...xs) + Math.max(...xs)) / 2) * sc, cy: padT - Math.min(...ys) * sc + ((H - padT - padB) - bh * sc) / 2 };
+    const padX = W < 600 ? 36 : 70, padT = W < 600 ? 24 : 40, padB = W < 600 && host.hasAttribute('data-ridge-home') ? 56 : 34;
+    const LBL = 44; // room for the depth labels on the right
+    const sc = Math.min((W - 2 * padX - LBL) / bw, (H - padT - padB) / bh);
+    fit = { sc, cx: (W - LBL) / 2 - ((Math.min(...xs) + Math.max(...xs)) / 2) * sc, cy: padT - Math.min(...ys) * sc + ((H - padT - padB) - bh * sc) / 2 };
   }
   function proj(x, y, z, yw) {
     const zc = z - D / 2;
@@ -107,7 +109,8 @@
       ctx.lineWidth = i === hover ? 2.6 : i === 0 ? 2 : 1.25; ctx.stroke();
       polys[i] = pts;
     });
-    requestAnimationFrame(draw);
+    if (!host.classList.contains('is-live')) host.classList.add('is-live');
+    if (visible) requestAnimationFrame(draw); else running = false;
   }
 
   function nearest(mx, my) {
@@ -123,8 +126,9 @@
       Spread (sd of log return): <b>${R.pctU(c.sd)}</b>, vs <b>${R.pctU(c.sd_sqrt)}</b> if it grew with √time<br>
       Excess kurtosis: <b>${c.exkurt.toFixed(1)}</b> · ${c.n.toLocaleString()} overlapping windows`);
   }
-  cv.addEventListener('pointerdown', (e) => { dragging = [e.clientX, e.clientY, yaw, pitch]; auto = false; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointerdown', (e) => { dragging = [e.clientX, e.clientY, yaw, pitch]; auto = false; try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
   cv.addEventListener('pointerup', () => (dragging = null));
+  cv.addEventListener('pointercancel', () => (dragging = null));
   cv.addEventListener('pointermove', (e) => {
     const r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
     if (dragging) {
@@ -141,6 +145,7 @@
   R.seg(document.getElementById('seg-scale'), (v) => { scale = v; });
 
   function minis() {
+    if (!document.getElementById('mini-sd')) return;
     const reg = data.regimes[regime].curves, hs = reg.map((c) => c.h);
     // spread vs horizon
     let svg = document.getElementById('mini-sd');
@@ -164,6 +169,12 @@
     R.s('line', { x1: f.X(-1), x2: f.X(61), y1: f.Y(0), y2: f.Y(0), stroke: 'rgba(244,240,230,0.3)' }, svg);
     const t2 = R.s('text', { x: f.X(61), y: f.Y(0) - 6, 'text-anchor': 'end' }, svg); t2.textContent = 'normal = 0';
   }
+  // Only animate while the chart is on screen
+  let visible = true, running = true;
+  if ('IntersectionObserver' in window) new IntersectionObserver((es) => {
+    visible = es[0].isIntersecting;
+    if (visible && !running) { running = true; requestAnimationFrame(draw); }
+  }).observe(cv);
   size(); minis(); requestAnimationFrame(draw);
   addEventListener('resize', () => { size(); minis(); });
 })();

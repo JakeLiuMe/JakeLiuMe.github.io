@@ -97,13 +97,16 @@
     <div class="wrap">
       <h2 class="notes__label" id="research-title">Research notes · interactive</h2>
       <div class="featured__grid">
-        <a class="featured__teaser" href="/research/spread/">
+        <div class="featured__teaser" data-ridge-home>
           <picture>
             <source type="image/webp" srcset="/assets/img/research-ridge-1x.webp 1058w, /assets/img/research-ridge.webp 2116w" sizes="(min-width: 980px) 640px, calc(100vw - 2.5rem)">
             <img src="/assets/img/research-ridge.jpg" width="1058" height="561" decoding="async" alt="3D ridge of 20 probability density curves for Bitcoin returns from 1 to 58 days: a sharp coral peak at the front, wider and flatter curves fading to cyan behind it.">
           </picture>
-          <span class="featured__cap">Open the 3D chart →</span>
-        </a>
+          <canvas class="featured__canvas" id="ridge" role="img" aria-label="Interactive 3D ridge of 20 probability density curves for Bitcoin returns from 1 to 58 days. Drag to rotate; hover a curve for its numbers."></canvas>
+          <div class="tip" id="ridge-tip" role="status"></div>
+          <a class="featured__cap" href="/research/spread/">Open the full 3D chart →</a>
+          <span class="featured__hint" aria-hidden="true">Drag to rotate</span>
+        </div>
         <ul class="notes__list notes__list--stack">
           <li><a href="/research/spread/"><small>01 · Public data</small><b>How uncertainty spreads</b><span>Bitcoin’s return distribution from 1 to 58 days, in 3D: wider than √time, thinner-tailed with time.</span></a></li>
           <li><a href="/research/calibration/"><small>02 · Public data</small><b>Does 30% mean 30%?</b><span>27,835 National Weather Service rain probabilities scored against what fell in Central Park.</span></a></li>
@@ -293,5 +296,20 @@
   </div>
 </footer>
 <script src="/assets/site.js"></script>
+<script>
+/* Lazy-load the interactive ridge on the home page once the band is near the screen. */
+(() => {
+  const box = document.querySelector('[data-ridge-home]');
+  if (!box || !('IntersectionObserver' in window) || !window.fetch) return;
+  const load = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.appendChild(s); });
+  const io = new IntersectionObserver((es) => {
+    if (!es[0].isIntersecting) return;
+    io.disconnect();
+    load('/assets/research/common.js').then(() => load('/assets/research/spread.js')).catch(() => {});
+  }, { rootMargin: '200px 0px' });
+  const start = () => io.observe(box);
+  if (document.readyState === 'complete') start(); else addEventListener('load', start);
+})();
+</script>
 </body>
 </html>
