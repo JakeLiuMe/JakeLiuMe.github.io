@@ -96,3 +96,61 @@
 .cf-noedge { margin: 0; padding: 0.6rem 0.8rem; border-radius: 8px; border: 1px solid rgba(240,122,95,0.5); background: rgba(240,122,95,0.1); font-family: var(--sans); font-size: 0.84rem; font-weight: 600; color: var(--cream); }
 .cf-noedge[hidden] { display: none; }
 .cf-res .cf-noedge:not([hidden]) { margin-top: 0.6rem; display: inline-block; }
+
+/* ---- Coin game v3: controls first, compact hero, 44px targets ---- */
+.masthead .brand { display: inline-block; padding: 11px 0; }
+.r-hero--game { padding: clamp(1.25rem, 3vw, 2rem) 0 clamp(1rem, 2vw, 1.4rem); }
+.r-hero--game h1 { font-size: clamp(2.1rem, 4.4vw, 3.6rem); max-width: none; }
+.r-hero--game .r-hero__dek { margin-top: 0.7rem; max-width: 46rem; }
+.hero-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.2rem; margin-top: 0.9rem; }
+.hero-row .badge { margin-top: 0; }
+.play-cue { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--sans); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--coral); text-decoration: none; }
+.play-cue:hover { color: var(--cream); }
+.viz-band--game { padding-top: 0; }
+.cf .viz__bar { padding-top: 0.8rem; }
+.cf-odds { grid-template-columns: 1fr; padding-top: 0.6rem; }
+@media (min-width: 980px) { .cf-odds { grid-template-columns: minmax(16rem, 1fr) auto; } }
+.cf-odds .slider input[type=range] { height: 44px; margin-top: 0; }
+.cf-odds__act { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.cf-odds__lock { grid-column: 1 / -1; margin: 0; font-family: var(--mono); font-size: 0.72rem; color: var(--cream-dim); }
+.chip { min-height: 44px; padding: 0 0.85rem; border-radius: 999px; border: 1px solid rgba(244,240,230,0.16); font-family: var(--sans); font-size: 0.78rem; font-weight: 600; color: var(--cream-dim); cursor: pointer; }
+.chip:hover { color: var(--cream); border-color: rgba(244,240,230,0.35); }
+.chip[aria-pressed="true"] { color: var(--cream); border-color: var(--coral); background: rgba(240,122,95,0.14); }
+.chip--hot, .chip--hot[aria-pressed] { background: var(--coral); color: var(--ink); border-color: var(--coral); font-weight: 700; }
+.chip--hot:hover { filter: brightness(1.06); color: var(--ink); }
+.chip:disabled { opacity: 0.45; cursor: not-allowed; }
+.cf-noedge { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.7rem; padding: 0.3rem 0.35rem 0.3rem 0.8rem; }
+.cf-noedge:not([hidden]), .cf-res .cf-noedge:not([hidden]) { display: inline-flex; }
+.cf .seg button, .cf .chips button { min-height: 44px; }
+.cf .chips button { padding: 0 0.85rem; }
+.game__chart { min-width: 0; }
+@media (min-width: 980px) { .game { grid-template-columns: 1.5fr 1fr; } .game__chart { order: -1; } }
+.cf-msg { margin: 0.35rem 0 0; font-family: var(--sans); font-size: 0.78rem; line-height: 1.35; }
+.cf-msg:empty { display: none; }
+.cf-msg.warn { color: #f4a594; } .cf-msg.info { color: var(--cyan); }
+.cf-notice { margin: 0.5rem 0 0; padding: 0.45rem 0.7rem; border-radius: 8px; background: rgba(158,211,220,0.12); border: 1px solid rgba(158,211,220,0.35); font-family: var(--sans); font-size: 0.8rem; color: var(--cream); }
+.cf-notice[hidden] { display: none; }
+.cf-kelly { margin-top: 0.4rem; font-family: var(--sans); font-size: 0.9rem; color: var(--cream-dim); }
+.cf-kelly[hidden] { display: none; }
+#cf-mc.is-busy .mc-row, #cf-mc.is-busy .mc-legend, #cf-mc.is-busy .mc-note { opacity: 0.35; }
+.mc-busy { margin-top: 0.9rem; font-family: var(--mono); font-size: 0.78rem; color: var(--coral); }
+#cf-mc:not(.is-busy) .mc-busy { display: none; }
+@media (max-width: 979px) {
+  .dek-long { display: none; }
+  .cf .viz__bar { display: none; }
+  .cf .cf-res .viz__bar { display: flex; }
+  .r-hero--game .kicker { font-size: 0.66rem; }
+  .game__side .cf-stat b { font-size: 1.9rem; }
+  .cf-lab { margin-top: 0.7rem; }
+}
+
+.chip[hidden] { display: none; }
+@media (max-width: 979px) {
+  .r-hero--game .badge { font-size: 0.6rem; letter-spacing: 0.07em; padding: 0.45rem 0.65rem; }
+  .cf-odds { padding-top: 0.7rem; gap: 0.35rem; }
+  .cf-noedge { width: 100%; justify-content: space-between; font-size: 0.8rem; padding: 0.25rem 0.3rem 0.25rem 0.7rem; }
+  .cf-noedge .chip--hot { padding: 0 0.75rem; font-size: 0.76rem; }
+  .game__side { padding-top: 0.6rem !important; }
+  .cf-stat b { line-height: 1.1; }
+}
+@media (min-width: 860px) { .r-nav a { min-width: 44px; justify-content: center; } }

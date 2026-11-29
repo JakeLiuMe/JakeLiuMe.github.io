@@ -1,6 +1,6 @@
 # jakeliu.me
 
-Personal site of Jake Liu. Static HTML and CSS, plus a short script, served by GitHub Pages. No trackers, cookies, or third-party scripts.
+Personal site of Jake Liu. Static HTML and CSS, plus a short script, served by GitHub Pages. No cookies or ad trackers; the one third-party script is Cloudflare Web Analytics for cookie-free visit counts.
 
 Fonts are Source Serif 4, Inter, and IBM Plex Mono, self-hosted under the SIL Open Font License. License texts are in `assets/fonts/`.
 
