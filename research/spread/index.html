@@ -26,6 +26,7 @@
     <li><a href="/research/sizing/">03 Sizing</a></li>
     <li><a href="/research/coinflip/">04 Coin flip</a></li>
     <li><a href="/research/experiment-log/">05 Log</a></li>
+    <li><a href="/research/backtest/">06 Backtest</a></li>
     <li><a href="/">Home</a></li>
   </ul></nav>
 </div></header>
@@ -35,7 +36,7 @@
     <p class="kicker">Research note 01 · Distributions</p>
     <span class="rule" aria-hidden="true"></span>
     <h1>How uncertainty <em>spreads.</em></h1>
-    <p class="r-hero__dek">Every price forecast is really a distribution, and that distribution changes as the horizon gets longer. Here are 3,364 public Bitcoin daily closes showing how it changes: it gets wider faster than the textbook square-root-of-time rule says, and it loses its fat tails along the way.</p>
+    <p class="r-hero__dek">Every price forecast is really a distribution, and that distribution changes as the horizon gets longer. Here are 3,364 public Bitcoin daily closes showing how it changes: it has run somewhat wider than the textbook square-root-of-time rule, though not by a margin the statistics can confirm, and its fat tails fade about as fast as adding up days predicts.</p>
     <p class="badge">Research on public data · not trading results</p>
     <p class="r-meta"><span>Data: Binance BTCUSDT daily, 17 Aug 2017 – 28 Nov 2026</span><span>Horizons: 1 to 58 days</span><span>Fetched 29 Nov 2026</span></p>
   </div></section>
@@ -74,7 +75,7 @@
         </div>
         <div>
           <h3>Tail weight vs. horizon</h3>
-          <p>Excess kurtosis. Zero means normal tails; higher means more extreme days than a bell curve would predict.</p>
+          <p>Excess kurtosis. Zero means normal tails; higher means more extreme days than a bell curve would predict. Dashed: what independent days would give (the 1-day value divided by the horizon).</p>
           <svg class="mini" id="mini-k" role="img" aria-label="Excess kurtosis by horizon, falling from about 16 at one day toward zero."></svg>
         </div>
       </div>
@@ -84,22 +85,23 @@
 
   <section class="section"><div class="wrap">
     <p class="section__kicker">What it shows</p>
-    <h2 class="section__title">Wider than √time. Thinner tails with time.</h2>
+    <h2 class="section__title">A little wider than √time, within the noise. Tails thin as days add up.</h2>
+    <p class="vr-ci"><b>How sure is “wider”?</b> Not very. The 58-day variance ratio is 1.26, but a moving-block bootstrap puts its 90% range at 0.89 to 1.49, and the Lo–MacKinlay test gives z = 1.75 assuming independent days, or 1.36 allowing for changing volatility. That is suggestive, not significant at the 5% level. Over the last three years the ratio is 1.10 (z = 0.37, range 0.63 to 1.50).</p>
     <ul class="tiles">
       <li><b>3.53%</b><span>Standard deviation of a 1-day log return, full history</span><small>3,363 daily returns</small></li>
-      <li><b>+12%</b><span>How much wider the 58-day spread is than √time predicts (30.2% vs 26.9%)</span><small>variance ratio 1.26</small></li>
-      <li><b>15.9 → 0.6</b><span>Excess kurtosis from 1 day to 58 days. The fat tails fade as days add up</span><small>normal = 0</small></li>
+      <li><b>+12%</b><span>How much wider the 58-day spread is than √time predicts (30.2% vs 26.9%)</span><small>variance ratio 1.26 · 90% range 0.89–1.49</small></li>
+      <li><b>15.9 → 0.6</b><span>Excess kurtosis from 1 day to 58 days. The fat tails fade as days add up</span><small>independent days would give 0.27</small></li>
       <li><b>−34% / +78%</b><span>Middle 90% of 58-day price changes, full history</span><small>5th and 95th percentiles</small></li>
     </ul>
     <div class="cols">
       <div>
         <h3>Why the spread matters</h3>
-        <p>Most risk models start by assuming that volatility grows with the square root of time. If daily moves were independent, a 58-day spread would be √58 times the 1-day spread. Over the full history, it is about 12% wider than that. Moves have tended to run in the same direction, so a model that scales 1-day risk out to two months understates how far price can travel.</p>
+        <p>Most risk models start by assuming that volatility grows with the square root of time. If daily moves were independent, a 58-day spread would be √58 times the 1-day spread. Over the full history, it is about 12% wider than that. That is what you would see if moves tended to run in the same direction, which would make a model that scales 1-day risk out to two months understate how far price can travel. But the evidence is weak: with only about 58 non-overlapping two-month windows in nine years, and once you allow for volatility that clusters, a ratio this far from 1 turns up by chance more often than one time in twenty.</p>
         <p>Switch to the last three years and the gap shrinks to about 5% (variance ratio 1.10). The answer depends on the regime you measure it in, and that is the point: horizon scaling is something to measure, not assume.</p>
       </div>
       <div>
         <h3>Why the shape matters</h3>
-        <p>At one day, the distribution is sharp and fat-tailed. Excess kurtosis is about 16, driven by days like 12 March 2020, when the close fell about 40%. A normal model would treat a move like that as practically impossible. By 58 days, excess kurtosis is close to zero and the curve looks much more like a bell.</p>
+        <p>At one day, the distribution is sharp and fat-tailed. Excess kurtosis is about 16, driven by days like 12 March 2020, when the close fell about 40%. A normal model would treat a move like that as practically impossible. By 58 days, excess kurtosis is close to zero and the curve looks much more like a bell. Most of that fade is arithmetic, not a discovery: summing independent days divides excess kurtosis by the number of days, which predicts 0.27 at 58 days. The observed 0.56 is a little higher, consistent with volatility that clusters.</p>
         <p>So short-horizon risk is mostly a tail problem, and long-horizon risk is mostly a width problem. They need different controls. Short horizons call for hard per-day loss limits and gap protection. Long horizons call for exposure limits sized to the measured spread, not the scaled one.</p>
       </div>
     </div>
@@ -110,9 +112,10 @@
       <li><span>For each horizon <em>h</em> of 1, 4, 7 … 58 days, took every overlapping <em>h</em>-day log return and estimated its density with an adaptive Gaussian kernel (Abramson), which keeps the sparse tails smooth.</span></li>
       <li><span>Compared the actual standard deviation with σ₁·√<em>h</em>, and the actual 5th–95th percentiles with a normal band of ±1.645·σ₁·√<em>h</em>.</span></li>
       <li><span>Drew the floor paths with a stationary block bootstrap of the real daily returns (mean block of 5 days, fixed seed 20261129). Each path is the actual history reshuffled, not a forecast.</span></li>
+      <li><span>Uncertainty: Lo–MacKinlay variance-ratio z statistics, both the independent-days form and the heteroskedasticity-robust form, plus a moving-block bootstrap of daily log returns (60-day blocks, 2,000 resamples, seed 20261129) for a 90% range. The kurtosis reference is the 1-day excess kurtosis divided by the horizon.</span></li>
       <li><span>Caveats: overlapping windows are strongly autocorrelated, so the variance ratios carry wide error bands. This uses one asset over one period. It describes the past and makes no claim about the future.</span></li>
     </ol>
-    <p class="sources">Rebuild: <code>python research/scripts/spread.py</code> writes <code>/research/data/spread.json</code>, which this chart reads directly.</p>
+    <p class="sources">Rebuild: <code>python research/scripts/spread.py</code> writes <code>/research/data/spread.json</code>, which this chart reads directly. <code>python research/scripts/spread_vr_ci.py</code> writes the uncertainty figures to <code>/research/data/spread-vrci.json</code>. Test: A. W. Lo and A. C. MacKinlay, “Stock Market Prices Do Not Follow Random Walks: Evidence from a Simple Specification Test,” <i>Review of Financial Studies</i> 1(1), 1988.</p>
 
     <aside class="disclose"><b>Disclosure</b>This is research on public market data, written to show how I think about distributions and risk. It is not a trading result, a signal, or a strategy of mine. No positions, returns, or account figures appear here.</aside>
 

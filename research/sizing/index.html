@@ -26,6 +26,7 @@
     <li><a href="/research/sizing/" aria-current="page">03 Sizing</a></li>
     <li><a href="/research/coinflip/">04 Coin flip</a></li>
     <li><a href="/research/experiment-log/">05 Log</a></li>
+    <li><a href="/research/backtest/">06 Backtest</a></li>
     <li><a href="/">Home</a></li>
   </ul></nav>
 </div></header>
@@ -111,12 +112,36 @@
       </div>
     </div>
 
+    <h3 style="margin-top:3rem">When the edge has to be estimated</h3>
+    <div class="cols">
+      <div>
+        <p>The growth curve above assumes you know the win rate exactly. In practice you estimate it from your own recent record, and the estimate is noisy. Here the true win rate is 55%, and the bettor sizes each bet off the win rate of its last 100, 250 or 1,000 bets: Kelly on the estimate, times a multiple.</p>
+        <p>Estimation noise moves the best multiple below 1. With a 100-bet window, full Kelly on the estimate keeps only 23% of the growth available to someone who knows the edge, and half Kelly keeps 60%. The noise is not symmetric in its cost: an overestimate over-sizes you on the steep side of the curve, an underestimate merely under-sizes you on the flat side. That asymmetry, not timidity, is the case for fractional Kelly.</p>
+      </div>
+      <div>
+        <figure class="viz" style="margin:0">
+          <div class="viz__bar"><div class="seg" id="seg-est" role="group" aria-label="Estimation window"><button type="button" data-v="100" aria-pressed="true">Last 100 bets</button><button type="button" data-v="250" aria-pressed="false">250</button><button type="button" data-v="1000" aria-pressed="false">1,000</button></div></div>
+          <svg class="mini" id="est" role="img" aria-label="Expected log growth against Kelly multiple, edge known exactly (dashed) and edge estimated from a rolling window (coral)."></svg>
+          <div class="ro ro--3"><div><b id="est-best"></b><span>Best multiple of Kelly</span></div><div><b id="est-1"></b><span>Growth kept at 1× Kelly</span></div><div><b id="est-05"></b><span>Growth kept at 0.5× Kelly</span></div></div>
+          <p class="viz__foot"><span><strong>Simulation on synthetic data</strong> · Expected log growth per bet as a share of the known-edge maximum. 400 paths × 2,000 bets per window, seed 20261129.</span></p>
+        </figure>
+      </div>
+    </div>
+
+    <h3 style="margin-top:3rem">Choosing the halt threshold</h3>
+    <p style="max-width:48rem">The halt trades false alarms against speed. These are the two sides for the CUSUM above, designed for a 55% win rate against a 50% null, with the edge holding for 500 bets and then dropping to 48%. Simulated over 20,000 synthetic paths.</p>
+    <div class="tablewrap"><table class="dtable" aria-label="CUSUM threshold, false alarms and detection delay">
+      <thead><tr><th>Threshold</th><th>False alarm in first 500 bets</th><th>Median bets to halt after the edge goes</th><th>90th percentile</th></tr></thead>
+      <tbody><tr><td>2</td><td>36.1%</td><td>115</td><td>280</td></tr><tr><td>3</td><td>8.6%</td><td>202</td><td>439</td></tr><tr><td>4</td><td>1.8%</td><td>301</td><td>599</td></tr><tr class="hl"><td>5</td><td>0.4%</td><td>405</td><td>752</td></tr><tr><td>6</td><td>0.1%</td><td>511</td><td>897</td></tr><tr><td>8</td><td>0.0%</td><td>731</td><td>1,181</td></tr></tbody></table></div>
+    <p class="cap">The page default, 5, is highlighted: almost never fires on a real edge, but takes a median of about 405 bets to notice a dead one. A lower threshold catches decay sooner and stops good strategies more often; no setting does both. Rebuild: <code>python research/scripts/sizing_tables.py</code> writes <code>/research/data/sizing-tables.json</code>.</p>
+
     <p class="block-title" style="margin-top:3rem">Method</p>
     <ol class="method">
       <li><span>Each bet is an even-money binary outcome with a synthetic win probability (default 0.55). Kelly stake is <code>f* = 2p − 1</code>; the bet is a chosen fraction of that, compounded on current bankroll.</span></li>
       <li><span>1,200 paths × 1,500 bets from one seeded generator (mulberry32, seed 20261129). Every setting reuses the same random draws, so differences come from the settings alone.</span></li>
       <li><span>In the decay scenario, the win probability drops to 0.48 at bet 500. The controls don’t know when that happens.</span></li>
       <li><span>Drawdown stop: halt when bankroll falls the chosen percentage below its running peak. No-edge halt: one-sided Bernoulli CUSUM, <code>S = max(0, S + log(p₀/p₁))</code> on a win or <code>log((1−p₀)/(1−p₁))</code> on a loss, with p₁ as designed and p₀ = 0.5; halt when S crosses the threshold. A halted path stops betting and its bankroll freezes.</span></li>
+      <li><span>Estimated edge: before each bet the bettor estimates p as the win rate over its previous W outcomes (W = 100, 250 or 1,000, with a W-bet track record before the first bet) and stakes k·max(0, 2p̂ − 1), capped at 95% of bankroll. The curve is expected log growth per bet under the true p = 0.55, averaged over bets and paths. Halt table: 20,000 paths; delay counts only paths that had not already halted on a false alarm.</span></li>
       <li><span>Caveats: real returns are not even-money coin flips. They have fat tails, correlation and costs, which make every result here look better than reality. The growth curve is the closed-form expectation, not a simulation.</span></li>
     </ol>
 
@@ -134,6 +159,7 @@
 </div></footer>
 <script src="/assets/research/common.js"></script>
 <script src="/assets/research/sizing.js"></script>
+<script src="/assets/research/sizing-est.js"></script>
 <!-- Cloudflare Web Analytics: cookie-free visit counts --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "82ed5aef5896439590277c4189df1ef3"}'></script>
 </body>
 </html>

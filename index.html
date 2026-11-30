@@ -113,10 +113,11 @@
             <span class="game-cta__body"><small>04 · Game · new</small><b>Play the coin game: find the edge</b><span>Set the odds, size your bets from $25, then see Kelly play your exact flips. The 2016 study used a 60% coin.</span></span>
           </a>
           <ul class="notes__list notes__list--stack">
-            <li><a href="/research/spread/"><small>01 · Public data</small><b>How uncertainty spreads</b><span>Bitcoin’s return distribution from 1 to 58 days, in 3D: wider than √time, thinner-tailed with time.</span></a></li>
+            <li><a href="/research/spread/"><small>01 · Public data</small><b>How uncertainty spreads</b><span>Bitcoin’s return distribution from 1 to 58 days, in 3D: a little wider than √time, within the noise, and thinner-tailed with time.</span></a></li>
             <li><a href="/research/calibration/"><small>02 · Public data</small><b>Does 30% mean 30%?</b><span>27,835 National Weather Service rain probabilities scored against what fell in Central Park.</span></a></li>
             <li><a href="/research/sizing/"><small>03 · Synthetic simulation</small><b>Size, drawdowns, and the kill switch</b><span>A live Monte Carlo of Kelly sizing, drawdown stops, and a statistical no-edge halt.</span></a></li>
             <li><a href="/research/experiment-log/"><small>05 · Essay</small><b>Write the prediction down first</b><span>How I log every change: rationale, predicted and observed outcome, context.</span></a></li>
+            <li><a href="/research/backtest/"><small>06 · Synthetic + public data</small><b>How a backtest lies</b><span>Try 1,000 random rules on pure noise, then deflate the winner’s Sharpe ratio.</span></a></li>
           </ul>
         </div>
       </div>
@@ -219,7 +220,7 @@
           <source type="image/webp" srcset="/assets/img/permutation-test-1x.webp 1008w, /assets/img/permutation-test.webp 2016w" sizes="(min-width: 1120px) 1120px, calc(100vw - 2.5rem)">
           <img src="/assets/img/permutation-test.png" width="1008" height="513" alt="Permutation test on public Bitcoin prices. A bold red line for a textbook Donchian breakout rule sits above a cloud of 500 gray paths, each the same rule run on a shuffled copy of the daily returns.">
         </picture>
-        <figcaption>Illustration on public BTC-USD data with a textbook Donchian breakout rule. Not my strategies or results. One-sided permutation p = 0.010, from 500 shuffles of daily log returns, 17 August 2017 to 27 November 2026. In-sample, on this series only; the third of three textbook rules tested (two moving-average crossovers did not pass).</figcaption>
+        <figcaption>Illustration on public BTC-USD data with a textbook Donchian breakout rule. Not my strategies or results. One-sided permutation p = 0.010, from 500 shuffles of daily log returns, 17 August 2017 to 27 November 2026. In-sample, on this series only; the third of three textbook rules tested (two moving-average crossovers did not pass), so adjusted for three tries (Bonferroni) p ≈ 0.03. Shuffling checks for serial structure in returns, not whether a rule is tradable after costs; <a href="/research/backtest/">note 06</a> covers that.</figcaption>
       </figure>
       <p class="notes__more reveal">See also: <a href="#research">the research notes and the coin game</a>, at the top of this page.</p>
     </div>

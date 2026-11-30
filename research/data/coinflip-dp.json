@@ -1,0 +1,122 @@
+{
+ "p": 0.6,
+ "start": 25.0,
+ "cap": 250.0,
+ "grid": 0.25,
+ "rows": [
+  {
+   "flips": 30,
+   "opt_ev": 107.51,
+   "opt_ev_pcap": 0.402,
+   "opt_ev_first_bet": 8.0,
+   "opt_p": 0.429,
+   "opt_p_first_bet": 8.0,
+   "kelly": {
+    "ev": 73.14,
+    "pcap": 0.077,
+    "median": 45.74
+   },
+   "half": {
+    "ev": 45.25,
+    "pcap": 0.0,
+    "median": 39.26
+   },
+   "double": {
+    "ev": 89.15,
+    "pcap": 0.281,
+    "median": 23.24
+   },
+   "five": {
+    "ev": 33.68,
+    "pcap": 0.0,
+    "median": 32.51
+   }
+  },
+  {
+   "flips": 50,
+   "opt_ev": 139.29,
+   "opt_ev_pcap": 0.529,
+   "opt_ev_first_bet": 6.25,
+   "opt_p": 0.556,
+   "opt_p_first_bet": 6.25,
+   "kelly": {
+    "ev": 109.32,
+    "pcap": 0.251,
+    "median": 68.42
+   },
+   "half": {
+    "ev": 66.58,
+    "pcap": 0.015,
+    "median": 53.04
+   },
+   "double": {
+    "ev": 110.11,
+    "pcap": 0.392,
+    "median": 51.45
+   },
+   "five": {
+    "ev": 41.11,
+    "pcap": 0.0,
+    "median": 38.73
+   }
+  },
+  {
+   "flips": 100,
+   "opt_ev": 192.05,
+   "opt_ev_pcap": 0.764,
+   "opt_ev_first_bet": 4.25,
+   "opt_p": 0.768,
+   "opt_p_first_bet": 4.25,
+   "kelly": {
+    "ev": 169.57,
+    "pcap": 0.584,
+    "median": 250.0
+   },
+   "half": {
+    "ev": 134.07,
+    "pcap": 0.277,
+    "median": 112.52
+   },
+   "double": {
+    "ev": 140.1,
+    "pcap": 0.535,
+    "median": 250.0
+   },
+   "five": {
+    "ev": 67.63,
+    "pcap": 0.002,
+    "median": 60.01
+   }
+  },
+  {
+   "flips": 300,
+   "opt_ev": 246.57,
+   "opt_ev_pcap": 0.986,
+   "opt_ev_first_bet": 2.5,
+   "opt_p": 0.986,
+   "opt_p_first_bet": 2.5,
+   "kelly": {
+    "ev": 237.37,
+    "pcap": 0.938,
+    "median": 250.0
+   },
+   "half": {
+    "ev": 241.33,
+    "pcap": 0.941,
+    "median": 250.0
+   },
+   "double": {
+    "ev": 176.64,
+    "pcap": 0.702,
+    "median": 250.0
+   },
+   "five": {
+    "ev": 218.02,
+    "pcap": 0.706,
+    "median": 250.0
+   }
+  }
+ ],
+ "seed": 20261129,
+ "source_check": "Haghani & Dewey (2016), section 5: constant 10-20% bets reach the $250 cap ~95% of the time; capped-game value just under $240; 5% or 40% bets ~70%."
+}

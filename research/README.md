@@ -33,20 +33,27 @@ Writes `assets/img/permutation-test.webp` (2x), `assets/img/permutation-test.png
 
 # Research notes (interactive pages)
 
-Five pages under `/research/`, each reading a small JSON file built from public data or computed in the browser. None of them uses trading data.
+Six pages under `/research/`, each reading a small JSON file built from public data or computed in the browser. None of them uses trading data.
 
 | Page | Data | Built by |
 |---|---|---|
 | `/research/spread/` | Binance BTCUSDT daily closes (CryptoDataDownload), 17 Aug 2017 – 28 Nov 2026, saved as `research/data/btcusdt-daily-20261129.csv` | `research/scripts/spread.py` → `research/data/spread.json` |
 | `/research/calibration/` | NWS GFS and NAM MOS PoP12 for KNYC, plus Central Park ASOS hourly precipitation, both from the Iowa Environmental Mesonet archive, Jan 2023 – Nov 2026 | `research/scripts/calibration.py` → `research/data/calibration.json`, `research/data/calibration-pairs.csv` |
-| `/research/sizing/` | Synthetic only: seeded Monte Carlo (mulberry32, seed 20261129) run in the browser | `assets/research/sizing.js` |
+| `/research/sizing/` | Synthetic only: seeded Monte Carlo (mulberry32, seed 20261129) run in the browser, plus precomputed tables | `assets/research/sizing.js`, `research/scripts/sizing_tables.py` → `research/data/sizing-tables.json` |
 | `/research/coinflip/` | Game on synthetic flips (seeded, 60% heads) after Haghani & Dewey (2016); Monte Carlo seed 20261129, in the browser | `assets/research/coinflip.js` |
-| `/research/experiment-log/` | Essay; one chart on illustrative synthetic data (seed 20261113), in the browser | `assets/research/explog.js` |
+| `/research/experiment-log/` | Essay; one chart of the ten paired runs in Table 3 of Yu et al. (2026), arXiv:2611.18856 (preprint), saved as `research/data/sim-table3.csv` | `research/scripts/sim_table3_check.py`, `assets/research/explog.js` |
+| `/research/backtest/` | Synthetic noise (seeded, in the browser) plus Binance BTCUSDT daily closes and FRED SP500 (`research/data/sp500-fred-daily-20261129.csv`) | `assets/research/backtest.js`, `research/scripts/backtest_public.py` → `research/data/backtest-public.json` |
 
 To rebuild from scratch, run these from the repository root:
 
     sh research/scripts/fetch_public_data.sh   # downloads raw inputs to research/data/raw/ (not committed)
     python research/scripts/spread.py
     python research/scripts/calibration.py
+    python research/scripts/spread_vr_ci.py
+    python research/scripts/calibration_oos.py
+    python research/scripts/sizing_tables.py
+    python research/scripts/coinflip_dp.py
+    python research/scripts/sim_table3_check.py
+    python research/scripts/backtest_public.py
 
 You need Python 3 with numpy and pandas. The chart code is plain JavaScript with no dependencies, in `assets/research/`.

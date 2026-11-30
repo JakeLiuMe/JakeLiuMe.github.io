@@ -1,0 +1,34 @@
+{
+ "q": 58,
+ "full": {
+  "n_returns": 3363,
+  "vr": 1.261,
+  "z_iid": 1.75,
+  "z_robust": 1.36,
+  "boot90": [
+   0.89,
+   1.49
+  ],
+  "boot_block": 60,
+  "boot_reps": 2000,
+  "exkurt_1d": 15.9,
+  "exkurt_58d_iid_ref": 0.27,
+  "exkurt_58d": 0.56
+ },
+ "last3": {
+  "n_returns": 1068,
+  "vr": 1.097,
+  "z_iid": 0.37,
+  "z_robust": 0.34,
+  "boot90": [
+   0.63,
+   1.5
+  ],
+  "boot_block": 60,
+  "boot_reps": 2000,
+  "exkurt_1d": 3.7,
+  "exkurt_58d_iid_ref": 0.06,
+  "exkurt_58d": -0.4
+ },
+ "note": "Lo & MacKinlay (1988) z statistics; moving-block bootstrap of daily log returns, block 60 days, seed 20261129"
+}

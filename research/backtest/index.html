@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a backtest lies · Research note · Jake Liu</title>
+<meta name="description" content="Why the best of many backtests is biased upward: random rules on synthetic noise, the expected maximum Sharpe ratio, the Deflated Sharpe Ratio and the Probability of Backtest Overfitting, then textbook rules on public Bitcoin and S&amp;P 500 data. Illustration, not my strategies.">
+<link rel="canonical" href="https://jakeliu.me/research/backtest/">
+<meta name="theme-color" content="#12110F">
+<link rel="preload" href="/assets/fonts/source-serif-4-roman.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/redesign.css">
+<link rel="stylesheet" href="/assets/research/research.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="How a backtest lies · Jake Liu">
+<meta property="og:description" content="Random rules on noise, the deflated Sharpe ratio, and backtest overfitting.">
+<meta property="og:image" content="https://jakeliu.me/og.png">
+</head>
+<body data-show-trading="true">
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead"><div class="wrap masthead__inner">
+  <a class="brand" href="/">Jake <em>Liu</em></a>
+  <nav class="r-nav" aria-label="Research notes"><ul>
+    <li><a href="/research/spread/">01 Spread</a></li>
+    <li><a href="/research/calibration/">02 Calibration</a></li>
+    <li><a href="/research/sizing/">03 Sizing</a></li>
+    <li><a href="/research/coinflip/">04 Coin flip</a></li>
+    <li><a href="/research/experiment-log/">05 Log</a></li>
+    <li><a href="/research/backtest/" aria-current="page">06 Backtest</a></li>
+    <li><a href="/">Home</a></li>
+  </ul></nav>
+</div></header>
+
+<main id="main">
+  <section class="r-hero"><div class="wrap">
+    <p class="kicker">Research note 06 · Research process</p>
+    <span class="rule" aria-hidden="true"></span>
+    <h1>How a backtest <em>lies.</em></h1>
+    <p class="r-hero__dek">Try enough rules and one of them will look brilliant, even on pure noise. The question is never whether the best backtest is good. It is whether it is better than the best of that many tries would be by luck. This note shows the bias live, then measures it with the Deflated Sharpe Ratio and the Probability of Backtest Overfitting, first on noise and then on public Bitcoin and S&amp;P 500 data.</p>
+    <p class="badge">Illustration, not my strategies · synthetic noise and public data</p>
+    <p class="r-meta"><span>1,000 random rules on seeded noise</span><span>24 textbook rules on public data</span><span>Runs live in your browser</span></p>
+  </div></section>
+
+  <div class="viz-band"><div class="wrap">
+    <figure class="viz" style="margin:0">
+      <div class="viz__bar">
+        <p class="viz__title"><b>The best of N rules on pure noise</b> · two years to pick, two years to test</p>
+        <div class="ctrls"><button type="button" class="seg-btn" id="bt-reseed">New noise</button><span class="bt-seed">seed <span id="bt-seed"></span></span></div>
+      </div>
+      <div class="sliders">
+        <div class="slider"><label for="bt-n">Rules tried <output id="bt-n-o"></output></label><input id="bt-n" type="range" min="0" max="100" step="1" value="77"></div>
+      </div>
+      <svg class="fan" id="bt-curve" role="img" aria-label="Best in-sample Sharpe ratio among the first N random rules on synthetic noise, rising with N and tracking the theoretical expected maximum, while the same rule's out-of-sample Sharpe stays near zero."></svg>
+      <p class="legend" style="padding:0 1.1rem"><span><i style="background:#F07A5F"></i>Best in-sample Sharpe so far</span><span><i style="background:rgba(244,240,230,.75)"></i>Expected maximum by luck alone (dashed)</span><span><i style="background:#9ED3DC"></i>That rule, out of sample</span></p>
+      <div class="ro ro--6" aria-live="polite" style="margin-top:1rem">
+        <div><b id="bt-best"></b><span>Best in-sample Sharpe</span><small id="bt-rule"></small></div>
+        <div><b id="bt-exp"></b><span>Expected best by luck, for this many tries</span></div>
+        <div><b id="bt-oos"></b><span>Same rule, out of sample</span></div>
+        <div><b id="bt-dsr"></b><span>Deflated Sharpe Ratio: confidence the true Sharpe is above zero</span></div>
+        <div><b id="bt-pbo"></b><span>Probability of backtest overfitting (CSCV)</span></div>
+        <div><b>0</b><span>True Sharpe ratio of every rule here</span><small>zero-mean noise</small></div>
+      </div>
+      <div class="duo">
+        <div>
+          <h3>In-sample vs. out-of-sample</h3>
+          <p>Each dot is one of the rules tried. Coral is the in-sample winner. On noise there is no relationship: ranking by the past tells you nothing about the future.</p>
+          <svg class="mini" id="bt-scatter" role="img" aria-label="Scatter of in-sample against out-of-sample Sharpe ratios for the rules tried; the cloud is round, with no upward slope."></svg>
+        </div>
+        <div>
+          <h3>The winner’s cumulative return</h3>
+          <p>The rule picked for its first two years, then run for two more it never saw. Log return, synthetic.</p>
+          <svg class="mini" id="bt-eq" role="img" aria-label="Cumulative return of the in-sample winner: rising through the selection period, then drifting with no trend in the test period."></svg>
+        </div>
+      </div>
+      <p class="viz__foot" style="padding-top:.9rem;border-top:1px solid rgba(244,240,230,.08)"><span><strong>Illustration on synthetic data</strong> · Seeded random prices with zero drift. Not my strategies, not market data, not trading results.</span><span>Annualised, zero risk-free rate</span></p>
+    </figure>
+  </div></div>
+
+  <section class="section"><div class="wrap">
+    <p class="section__kicker">What it shows</p>
+    <h2 class="section__title">The winner’s Sharpe ratio is a statistic about your search, not your rule.</h2>
+    <div class="cols">
+      <div>
+        <h3>Selection bias, in one curve</h3>
+        <p>Every rule above trades a price series with no drift and no memory, so its true Sharpe ratio is zero. Yet the best of 204 posts an in-sample Sharpe ratio of 2.04 on the default noise, the kind of number that gets a strategy funded, and then −0.44 over the next two years. Across 30 noise draws the best of 204 averaged 1.74 in-sample and 0.20 out of sample, indistinguishable from zero. Nothing went wrong. The rule was never good; it was the luckiest of many.</p>
+        <p>The dashed curve is the expected maximum Sharpe ratio of N independent tries that are all worthless, from Bailey and López de Prado’s formula. It grows with the number of tries and with how widely the results vary. The coral line tracks it, a little below, because many of these rules are correlated and so count as fewer independent tries. That is the benchmark any backtest should be measured against: not zero, but the best you would expect from luck after that much searching.</p>
+      </div>
+      <div>
+        <h3>Two corrections</h3>
+        <p><b>The Deflated Sharpe Ratio</b> asks how likely it is that the winner’s true Sharpe ratio is above zero, after allowing for the number of tries, the spread of their results, the length of the sample, and fat tails and skew in the winner’s returns. On noise it stays far from the 95% you would want: across the 30 draws, at 204 rules, it averaged 43% and never passed 72%.</p>
+        <p><b>The Probability of Backtest Overfitting</b> splits the history into 12 blocks and tries all 924 ways of using half to pick a winner and the other half to test it. It counts how often the winner lands in the bottom half when tested. On noise it averaged 52% across the 30 draws, which is what a selection process with no skill should score. A single history is noisy, though: the default draw gives 22% and others pass 80%. Press “New noise” a few times to see the spread.</p>
+      </div>
+    </div>
+  </div></section>
+
+  <div class="viz-band" style="padding-top:clamp(2.5rem,6vw,4rem)"><div class="wrap">
+    <figure class="viz" style="margin:0">
+      <div class="viz__bar">
+        <p class="viz__title"><b>Textbook rules on public data</b> · 24 rules, long or flat, first 60% to pick, last 40% to test</p>
+        <div class="ctrls">
+          <div class="seg" id="pb-asset" role="group" aria-label="Asset"><button type="button" data-v="btc" aria-pressed="true">Bitcoin</button><button type="button" data-v="spx" aria-pressed="false">S&amp;P 500</button></div>
+          <div class="seg" id="pb-cost" role="group" aria-label="Trading cost per side"><button type="button" data-v="0" aria-pressed="true">No costs</button><button type="button" data-v="10" aria-pressed="false">10 bps</button><button type="button" data-v="25" aria-pressed="false">25 bps</button></div>
+        </div>
+      </div>
+      <div class="pv-wrap" style="position:relative">
+        <svg class="fan fan--s" id="pb-scatter" role="img" aria-label="In-sample against out-of-sample Sharpe ratios of 24 textbook rules on public data, with the in-sample winner highlighted and a line for buy and hold."></svg>
+        <div class="tip" id="pb-tip" role="status"></div>
+      </div>
+      <div class="ro ro--6" aria-live="polite" style="margin-top:1rem">
+        <div><b id="pb-is"></b><span>In-sample winner’s Sharpe</span><small id="pb-rule"></small></div>
+        <div><b id="pb-oos"></b><span>Its out-of-sample Sharpe</span><small>rank <i id="pb-rank"></i></small></div>
+        <div><b id="pb-exp"></b><span>Expected best by luck, 24 tries</span></div>
+        <div><b id="pb-dsr"></b><span>Deflated Sharpe Ratio</span></div>
+        <div><b id="pb-pbo"></b><span>Probability of backtest overfitting</span></div>
+        <div><b id="pb-bh" style="font-size:1.2rem"></b><span>Buy and hold Sharpe, in-sample → out of sample</span></div>
+      </div>
+      <p class="viz__foot" style="padding-top:.9rem;border-top:1px solid rgba(244,240,230,.08)"><span><strong>Illustration on public data</strong> · Textbook rules, not my strategies or results. <span id="pb-span"></span>.</span><span>Hover or tap a rule</span></p>
+    </figure>
+  </div></div>
+
+  <section class="section"><div class="wrap">
+    <p class="section__kicker">On real prices</p>
+    <h2 class="section__title">Real data adds drift, costs and regimes, and the same traps.</h2>
+    <ul class="tiles">
+      <li><b>1.02 → 0.65</b><span>Bitcoin: the in-sample winner (MA 5/100 crossover), picked on 2018–23, then tested on 2023–26</span><small>rank 13 of 24 out of sample</small></li>
+      <li><b>94.8%</b><span>Its Deflated Sharpe Ratio, just short of the 95% bar, even though it is the best of only 24 tries</span><small>no costs</small></li>
+      <li><b>76%</b><span>S&amp;P 500: probability that picking the best in-sample rule lands you in the bottom half</span><small>CSCV, 924 splits, no costs</small></li>
+      <li><b>1.01</b><span>S&amp;P 500 buy and hold, out of sample. Most long-or-flat rules did worse: 15 of 24 without costs</span><small>price index, no dividends</small></li>
+    </ul>
+    <div class="cols">
+      <div>
+        <h3>What the public data says</h3>
+        <p>On Bitcoin, every rule made money out of sample, because Bitcoin went up and a long-or-flat rule inherits much of that. The in-sample winner, a MA 5/100 crossover, fell from a Sharpe ratio of 1.02 to 0.65 and finished 13th of 24. Its Deflated Sharpe Ratio is 94.8%: borderline, and that test only asks whether the rule beats zero, not whether it beats holding the coin.</p>
+        <p>On the S&amp;P 500 the picture is starker. The probability of backtest overfitting is 76% without costs: across the 924 ways to split the history, the in-sample winner landed below the median out of sample about three times in four. Buy and hold returned a Sharpe ratio of 1.01 in the test years, and most rules, by stepping aside during dips that recovered, gave some of that up.</p>
+      </div>
+      <div>
+        <h3>Costs</h3>
+        <p>These are slow rules that change position a handful of times a year, so costs matter less than they would for anything faster. Even so, at 25 basis points a side the Bitcoin winner’s out-of-sample Sharpe falls from 0.65 to 0.60, the probability of overfitting rises from 57% to 68%, and on the S&amp;P 500 a different rule wins in-sample. Costs reshuffle the ranking, and that is the point: a winner picked before costs is not the winner after them.</p>
+        <p>The home page’s permutation test answers a different question. Shuffling daily returns destroys any serial pattern, so it asks whether a rule found real structure in the order of returns. It cannot say whether that structure survives costs, or whether it was the best of many tries. That is what this note adds.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:3rem">The checklist I run before I believe a backtest</h3>
+    <ol class="checklist">
+      <li><b>Count every try.</b> Every variant, parameter and filter, including the ones I abandoned. N is the number the Deflated Sharpe Ratio needs, and it is never 1.</li>
+      <li><b>Benchmark against luck, not zero.</b> Compare the winner with the expected best of N worthless tries. Report the Deflated Sharpe Ratio, not the raw one.</li>
+      <li><b>Measure the selection, not just the winner.</b> Run CSCV on the whole set of tries. A probability of overfitting near 50% means the process that picked the winner has no skill.</li>
+      <li><b>Hold out time, once.</b> Pick on the past, test on a later stretch you have not looked at, and don’t go back to tune after seeing it.</li>
+      <li><b>Charge costs before ranking.</b> Spread, fees and slippage go in at selection time, at realistic levels for the size traded.</li>
+      <li><b>Beat the obvious alternative.</b> For a long-or-flat rule, that is holding the asset. Beating zero is not enough.</li>
+      <li><b>Expect decay.</b> Size the live version for the out-of-sample number, not the in-sample one, and give it a halt (note 03).</li>
+    </ol>
+
+    <p class="block-title" style="margin-top:3rem">Method</p>
+    <ol class="method">
+      <li><span>Synthetic part, computed in your browser: 1,258 days of prices from a GARCH(1,1) process with Student-t shocks (5 degrees of freedom) and zero drift, seeded (mulberry32, seed 20261129; “New noise” steps the seed). After a 250-day warm-up, days 1–504 are in-sample and 505–1,008 out of sample. 1,000 random rules, deciding at each close and holding to the next. 60% are random filters (the sign of a random weighting of the last 1 to 20 daily returns); the rest are moving-average crossovers, momentum and Donchian breakouts with random parameters. All are long/short, and half are faded (sign reversed). Averages quoted in the text are over seeds 20261129 to 20261158 at 204 rules.</span></li>
+      <li><span>Expected maximum Sharpe ratio under the null, from Bailey and López de Prado (2014): E[max] ≈ √V · ((1 − γ) Φ⁻¹(1 − 1/N) + γ Φ⁻¹(1 − 1/(N·e))), with γ ≈ 0.5772 the Euler–Mascheroni constant and V the variance of the in-sample Sharpe ratios across tries. Deflated Sharpe Ratio: Φ((SR − SR₀)·√(T − 1) / √(1 − γ₃·SR + (γ₄ − 1)/4 · SR²)), with SR₀ that expected maximum, T the in-sample length, and γ₃, γ₄ the skewness and kurtosis of the winner’s daily returns. Sharpe ratios are computed per day and annualised only for display.</span></li>
+      <li><span>Probability of Backtest Overfitting by combinatorially symmetric cross-validation (Bailey, Borwein, López de Prado and Zhu 2017): 12 equal blocks, all 924 half-and-half splits; in each, the best in-sample rule’s out-of-sample relative rank ω gives a logit log(ω/(1 − ω)); PBO is the share of splits with a logit at or below zero.</span></li>
+      <li><span>Public part, precomputed: Bitcoin daily closes (2018-04-25 to 2026-11-28, after warm-up) and the S&amp;P 500 index (2017-11-27 to 2026-11-25, price only, no dividends). 24 textbook long-or-flat rules: 11 moving-average crossovers, 4 price-above-average rules, 4 momentum lookbacks and 5 Donchian breakouts. Costs are charged per side on every change of position. Sharpe ratios annualise with 365 days for Bitcoin and 252 for the index.</span></li>
+      <li><span>Caveats: the tries here are correlated, so the raw count of rules overstates the effective number of independent trials and the deflation is somewhat conservative; the DSR paper discusses estimating the effective number. One split, two assets, one period. The S&amp;P 500 series is the index, not a fund, so it carries no fees and no dividends. Nothing here is a forecast.</span></li>
+    </ol>
+    <ul class="sources">
+      <li>David H. Bailey and Marcos López de Prado, “The Deflated Sharpe Ratio: Correcting for Selection Bias, Backtest Overfitting, and Non-Normality,” <i>Journal of Portfolio Management</i> 40(5), 2014, pp. 94–107. DOI <code>10.3905/jpm.2014.40.5.094</code>. SSRN 2460551.</li>
+      <li>David H. Bailey, Jonathan M. Borwein, Marcos López de Prado and Qiji Jim Zhu, “The Probability of Backtest Overfitting,” <i>Journal of Computational Finance</i> 20(4), 2017. DOI <code>10.21314/JCF.2016.322</code>.</li>
+      <li>Bitcoin: Binance BTC/USDT daily via CryptoDataDownload, saved as <code>/research/data/btcusdt-daily-20261129.csv</code>. S&amp;P 500: FRED series SP500, <code>fred.stlouisfed.org/series/SP500</code>, saved as <code>/research/data/sp500-fred-daily-20261129.csv</code>.</li>
+      <li>Rebuild: <code>python research/scripts/backtest_public.py</code> writes <code>/research/data/backtest-public.json</code>, which the second chart reads directly.</li>
+    </ul>
+
+    <aside class="disclose"><b>Disclosure</b>An illustration of research method. The first chart is synthetic noise; the second applies textbook rules to public prices. None of it is a strategy of mine, a backtest of anything I trade, or a trading result, and none of it is investment advice.</aside>
+
+    <nav class="next" aria-label="More research notes">
+      <a href="/research/experiment-log/"><small>Note 05</small><span>← Write the prediction down first</span></a>
+      <a href="/research/spread/"><small>Note 01</small><span>How uncertainty spreads →</span></a>
+    </nav>
+  </div></section>
+</main>
+<footer class="footer"><div class="wrap footer__inner">
+  <p class="footnote">Illustration on synthetic noise and public data. Not my strategies, not trading results, and not investment advice. Views are my own, not my employer’s.</p>
+  <p class="footer__meta"><a href="/">jakeliu.me</a> · Research note 06 · Updated 29 November 2026 · © 2026 Jake Liu</p>
+</div></footer>
+<script src="/assets/research/common.js"></script>
+<script src="/assets/research/backtest.js"></script>
+<!-- Cloudflare Web Analytics: cookie-free visit counts --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "82ed5aef5896439590277c4189df1ef3"}'></script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+{
+ "split": "2025-01-01",
+ "models": {
+  "GFS": {
+   "n_train": 7225,
+   "n_test": 6815,
+   "test_base_rate": 0.2142,
+   "brier_raw": 0.0753,
+   "brier_isotonic": 0.0761,
+   "brier_logistic": 0.075,
+   "bss_raw": 0.553,
+   "bss_isotonic": 0.548,
+   "bss_logistic": 0.555,
+   "logistic_coef": [
+    0.198,
+    1.193
+   ],
+   "iso_improvement": -0.00077,
+   "iso_improvement_ci95": [
+    -0.00225,
+    0.00068
+   ],
+   "logistic_improvement": 0.00032,
+   "logistic_improvement_ci95": [
+    -0.00059,
+    0.00123
+   ],
+   "p50plus_test": {
+    "n": 1245,
+    "brier_raw": 0.1313,
+    "brier_isotonic": 0.13,
+    "brier_logistic": 0.1295
+   },
+   "bucket70_test": {
+    "n": 199,
+    "mean_raw": 0.748,
+    "mean_iso": 0.862,
+    "mean_logistic": 0.816,
+    "observed": 0.854
+   },
+   "bucket_gaps_full": [
+    [
+     0.0,
+     7728,
+     -0.01
+    ],
+    [
+     0.1,
+     1370,
+     -0.031
+    ],
+    [
+     0.2,
+     925,
+     -0.006
+    ],
+    [
+     0.3,
+     722,
+     0.006
+    ],
+    [
+     0.4,
+     630,
+     0.013
+    ],
+    [
+     0.5,
+     577,
+     -0.003
+    ],
+    [
+     0.6,
+     504,
+     0.057
+    ],
+    [
+     0.7,
+     424,
+     0.107
+    ],
+    [
+     0.8,
+     408,
+     0.06
+    ],
+    [
+     0.9,
+     752,
+     0.012
+    ]
+   ]
+  },
+  "NAM": {
+   "n_train": 7225,
+   "n_test": 6570,
+   "test_base_rate": 0.2149,
+   "brier_raw": 0.0838,
+   "brier_isotonic": 0.0842,
+   "brier_logistic": 0.0831,
+   "bss_raw": 0.503,
+   "bss_isotonic": 0.501,
+   "bss_logistic": 0.507,
+   "logistic_coef": [
+    0.126,
+    1.24
+   ],
+   "iso_improvement": -0.00037,
+   "iso_improvement_ci95": [
+    -0.00152,
+    0.00079
+   ],
+   "logistic_improvement": 0.00067,
+   "logistic_improvement_ci95": [
+    -0.00021,
+    0.0015
+   ],
+   "p50plus_test": {
+    "n": 1220,
+    "brier_raw": 0.152,
+    "brier_isotonic": 0.1532,
+    "brier_logistic": 0.1524
+   },
+   "bucket70_test": {
+    "n": 211,
+    "mean_raw": 0.745,
+    "mean_iso": 0.787,
+    "mean_logistic": 0.811,
+    "observed": 0.787
+   },
+   "bucket_gaps_full": [
+    [
+     0.0,
+     6710,
+     -0.023
+    ],
+    [
+     0.1,
+     2152,
+     -0.044
+    ],
+    [
+     0.2,
+     919,
+     0.003
+    ],
+    [
+     0.3,
+     789,
+     -0.002
+    ],
+    [
+     0.4,
+     641,
+     0.013
+    ],
+    [
+     0.5,
+     550,
+     0.028
+    ],
+    [
+     0.6,
+     483,
+     0.031
+    ],
+    [
+     0.7,
+     444,
+     0.043
+    ],
+    [
+     0.8,
+     434,
+     0.034
+    ],
+    [
+     0.9,
+     673,
+     0.003
+    ]
+   ]
+  }
+ }
+}

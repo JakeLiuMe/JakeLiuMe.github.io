@@ -167,6 +167,10 @@
         .appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'title')).textContent = `${c.h} days: excess kurtosis ${c.exkurt.toFixed(2)}`;
     });
     R.s('line', { x1: f.X(-1), x2: f.X(61), y1: f.Y(0), y2: f.Y(0), stroke: 'rgba(244,240,230,0.3)' }, svg);
+    // reference: independent days divide 1-day excess kurtosis by h
+    const k1 = reg[0].exkurt / reg[0].h;
+    R.s('path', { d: R.path(reg.map((c) => [f.X(c.h), f.Y(k1 / c.h)])), fill: 'none', stroke: 'rgba(244,240,230,0.75)', 'stroke-dasharray': '3 3', 'stroke-width': 1.4 }, svg);
+    const t3 = R.s('text', { x: f.X(8), y: f.Y(Math.min(km * 0.55, k1 / 4)) - 4, 'text-anchor': 'start' }, svg); t3.textContent = 'independent days: k₁ / h';
     const t2 = R.s('text', { x: f.X(61), y: f.Y(0) - 6, 'text-anchor': 'end' }, svg); t2.textContent = 'normal = 0';
   }
   // Only animate while the chart is on screen

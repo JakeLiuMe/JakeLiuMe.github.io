@@ -27,6 +27,7 @@
     <li><a href="/research/sizing/">03 Sizing</a></li>
     <li><a href="/research/coinflip/">04 Coin flip</a></li>
     <li><a href="/research/experiment-log/" aria-current="page">05 Log</a></li>
+    <li><a href="/research/backtest/">06 Backtest</a></li>
     <li><a href="/">Home</a></li>
   </ul></nav>
 </div></header>
@@ -37,8 +38,8 @@
     <span class="rule" aria-hidden="true"></span>
     <h1>Write the prediction <em>down first.</em></h1>
     <p class="r-hero__dek">Every change to a system I run gets a log entry before it ships: what changed, why, what I expect it to do, and the conditions it will be judged in. The result goes next to the prediction afterwards, whether I keep the change or not. A November 2026 paper from Google researchers measured what that kind of history is worth.</p>
-    <p class="badge">Essay · chart uses illustrative synthetic data</p>
-    <p class="r-meta"><span>Notes on arXiv:2611.18856</span><span>One chart, 48 synthetic log entries</span><span>About 6 minutes</span></p>
+    <p class="badge">Essay · chart uses published data from a preprint</p>
+    <p class="r-meta"><span>Notes on arXiv:2611.18856, a preprint</span><span>One chart, ten paired runs from the paper</span><span>About 6 minutes</span></p>
   </div></section>
 
   <section class="section"><div class="wrap">
@@ -50,7 +51,7 @@
       <p>Xin Yu and colleagues at Google Cloud AI, Google DeepMind and Penn State study automated loops that keep rewriting the harness around a language model: the prompts, tools and code it runs inside. Each rewrite is scored on benchmarks. Their question is what happens when that optimization has to continue on a new model or a new set of tasks. The evolved harness carries over, but as they put it, “the harness alone may not explain why earlier edits were made or how they performed.”</p>
       <blockquote>“Without this history, target optimization may repeat earlier attempts or change inherited components without knowing their purpose.”<cite>Yu et al., 2026, section 1</cite></blockquote>
       <p>Their fix is a Self-Improvement Memory, SIM, which “groups edits by recurring harness problem and records their rationale, predicted and observed outcomes, and evaluation context.” Two details are the ones I would underline for any operator. First, timing: “Predictions of which tasks an edit will fix are recorded before evaluation and checked afterward.” Second, failures stay in the record. Only the chosen candidate is logged, “including its measured outcomes even when the edit regresses or fails to fix a predicted task.”</p>
-      <p>The result is not subtle. In their coding experiments, across ten paired runs from independent starting points, continuing with SIM beat continuing with the harness alone in 9 of 10, by a mean of 2.36 points (95% CI 1.05 to 3.68, p = 0.003). The full memory also beat a version that recorded only root causes in all ten of their ablation settings. The history, with predictions and outcomes attached, did measurable work.</p>
+      <p>The paper is a preprint posted to arXiv and has not been peer reviewed, so treat the numbers as the authors’ claims, not settled findings. With that caveat, the result is not subtle. In their coding experiments, across ten paired runs from independent starting points, continuing with SIM beat continuing with the harness alone in 9 of 10, by a mean of 2.36 points (95% CI 1.05 to 3.68, p = 0.003). The full memory also beat a version that recorded only root causes in all ten of their ablation settings. The history, with predictions and outcomes attached, did measurable work.</p>
     </div>
 
     <div class="entry" aria-label="Example log entry, illustrative">
@@ -69,31 +70,31 @@
   <div class="viz-band" style="padding-top:clamp(2.5rem,6vw,4rem)"><div class="wrap">
     <figure class="viz" style="margin:0">
       <div class="viz__bar">
-        <p class="viz__title"><b>Predicted vs. observed effect</b> · 48 logged changes, illustrative units</p>
-        <div class="seg" id="pv-view" role="group" aria-label="Which entries">
-          <button type="button" data-v="all" aria-pressed="true">All</button>
-          <button type="button" data-v="early" aria-pressed="false">First 24</button>
-          <button type="button" data-v="late" aria-pressed="false">Last 24</button>
+        <p class="viz__title"><b>With and without the memory</b> · ten paired coding runs, held-out score</p>
+        <div class="seg" id="pv-view" role="group" aria-label="Order">
+          <button type="button" data-v="run" aria-pressed="true">By run</button>
+          <button type="button" data-v="gain" aria-pressed="false">By gain</button>
         </div>
       </div>
       <div class="pv-wrap">
-        <svg class="pv" id="pv" role="img" aria-label="Scatter of synthetic logged changes: predicted effect on the x axis, observed effect on the y axis, with a dashed line where they are equal. Most points fall below the line, and later entries sit closer to it."></svg>
+        <svg class="pv" id="pv" role="img" aria-label="Paired results for ten source runs: a tick for the starting score, an open dot for the score after ten more rounds without the memory, and a filled dot for the score with it. The filled dot is higher in nine of ten runs."></svg>
         <div class="tip" id="pv-tip" role="status"></div>
       </div>
-      <p class="legend" style="padding:0 1.1rem"><span><i style="background:#F07A5F;height:8px;width:8px;border-radius:50%"></i>Kept</span><span><i style="background:#9ED3DC;height:8px;width:8px;border-radius:50%"></i>Revised</span><span><i style="background:#8E8A84;height:8px;width:8px;border-radius:50%"></i>Reverted</span><span><i style="background:rgba(244,240,230,.5)"></i>Observed = predicted</span></p>
+      <p class="legend" style="padding:0 1.1rem"><span><i style="background:rgba(244,240,230,.45)"></i>Start</span><span><i style="background:transparent;border:2px solid #9ED3DC;height:8px;width:8px;border-radius:50%"></i>Continued without SIM</span><span><i style="background:#F07A5F;height:8px;width:8px;border-radius:50%"></i>Continued with SIM</span><span><i style="background:#8E8A84;height:8px;width:8px;border-radius:50%"></i>SIM lower</span></p>
       <div class="ro" style="margin-top:1rem;grid-template-columns:repeat(3,1fr)">
-        <div><b id="pv-mae"></b><span>Mean gap between predicted and observed</span></div>
-        <div><b id="pv-over"></b><span>Entries where the prediction was too optimistic</span></div>
-        <div><b id="pv-kept"></b><span>Changes kept as shipped</span></div>
+        <div><b>9 of 10</b><span>Pairs where the run with the memory finished higher</span></div>
+        <div><b>+2.36</b><span>Mean paired advantage, points (21.70 vs 19.33)</span></div>
+        <div><b>1.05–3.68</b><span>95% interval on that advantage, t(9) = 4.06</span></div>
       </div>
-      <p class="viz__foot" style="padding-top:.9rem;border-top:1px solid rgba(244,240,230,.08)"><span><strong>Illustrative synthetic data</strong> · 48 made-up log entries from a seeded generator, built to show the pattern. Not measurements from any system of mine, and not trading results.</span><span>Hover or tap a point</span></p>
+      <p class="viz__foot" style="padding-top:.9rem;border-top:1px solid rgba(244,240,230,.08)"><span><strong>Published data, preprint</strong> · Yu et al. (2026), arXiv:2611.18856, Table 3. Not peer reviewed. The summary figures above are recomputed from the ten rows and match the paper’s.</span><span>Hover or tap a run</span></p>
     </figure>
   </div></div>
 
   <section class="section"><div class="wrap">
     <div class="prose">
-      <h3>What the chart is for</h3>
-      <p>Plot every logged change by what you predicted against what you got. Points under the dashed line are changes that did less than promised. In a young log most of them sit there, because nobody writes down a change they expect to fail. That gap is the useful part. You can’t measure your own optimism without written predictions, and you can’t correct for it without measuring it. Switch to the last 24 entries: the cloud tightens toward the line as the log teaches better guesses.</p>
+      <h3>Why the design is worth copying</h3>
+      <p>The chart is worth reading for its method as much as its result. Each pair starts from the same harness, model, benchmark and budget, and differs only in whether the history came along. That turns ten noisy runs into ten paired differences, and the noise that the runs share cancels. Without the pairing, a 2-point gain inside scores that vary by 3 points from run to run would be hard to see. The unit of analysis is the independent source run, not the round or the edit, so the ten points really are ten.</p>
+      <p>Ten pairs is still a small sample, and one pair went the other way by 0.61 points. A paired design shows that the effect is probably real in their setup. It doesn’t show how large it is anywhere else. The same discipline applies to a personal log: put each prediction next to its outcome and you can measure your own optimism, because a change only looks worse than promised if the promise was written down first.</p>
       <p>The reverted points matter as much as the kept ones. A log that drops failures turns into a highlight reel, and the next person repeats the experiment. The SIM authors keep regressions in the record for the same reason.</p>
 
       <h3>The rules I keep</h3>
@@ -105,26 +106,26 @@
 
     <p class="block-title" style="margin-top:3rem">Method</p>
     <ol class="method">
-      <li><span>The chart is illustrative. 48 synthetic entries come from a seeded generator (mulberry32, seed 20261113), with predictions biased upward early and tightening later, to show the pattern described in the text. No real system’s data is used.</span></li>
-      <li><span>Decision rule for the synthetic entries: kept if the observed effect is at least half the prediction (and at least 0.5), revised if positive but smaller, reverted if zero or negative.</span></li>
+      <li><span>The chart plots the ten rows of the paper’s Table 3 (“Paired coding continuations from ten independent Terminus-2 source runs”), transcribed from the arXiv PDF and saved as <code>/research/data/sim-table3.csv</code>. <code>python research/scripts/sim_table3_check.py</code> recomputes the mean difference (2.36), t(9) = 4.06 and the 95% interval (1.05 to 3.68) from those rows; all match the paper.</span></li>
+      <li><span>The example entry above is illustrative, written for this note. It is not from a real system.</span></li>
       <li><span>All quotations and figures about the paper come from the arXiv PDF (v1, 13 November 2026), sections 1, 3.3 and 4.3 and appendix E.</span></li>
     </ol>
 
     <p class="block-title" style="margin-top:2.5rem">Sources</p>
     <ul class="sources">
-      <li>Xin Yu et al., “Self-Improvement Memory Enables Continual Recursive Self-Improvement,” arXiv:2611.18856v1 [cs.LG], 13 November 2026: <a href="https://arxiv.org/abs/2611.18856"><code>arxiv.org/abs/2611.18856</code></a></li>
+      <li>Xin Yu et al., “Self-Improvement Memory Enables Continual Recursive Self-Improvement,” arXiv:2611.18856v1 [cs.LG], 13 November 2026: <a href="https://arxiv.org/abs/2611.18856"><code>arxiv.org/abs/2611.18856</code></a>. Preprint, not peer reviewed.</li>
     </ul>
 
-    <aside class="disclose"><b>Disclosure</b>An essay on operating practice. The example entry and the chart are illustrative, built from synthetic data. They describe no real system, configuration or result of mine, and no trading activity. Views are my own, not my employer’s.</aside>
+    <aside class="disclose"><b>Disclosure</b>An essay on operating practice. The chart shows the authors’ published figures. The example entry is illustrative. Neither describes any real system, configuration or result of mine, and no trading activity. Views are my own, not my employer’s.</aside>
 
     <nav class="next" aria-label="More research notes">
       <a href="/research/coinflip/"><small>Note 04</small><span>← Find the edge, then size it</span></a>
-      <a href="/research/sizing/"><small>Note 03</small><span>← Size, drawdowns, and the kill switch</span></a>
+      <a href="/research/backtest/"><small>Note 06</small><span>How a backtest lies →</span></a>
     </nav>
   </div></section>
 </main>
 <footer class="footer"><div class="wrap footer__inner">
-  <p class="footnote">Essay with an illustrative chart on synthetic data. Not trading results. Views are my own, not my employer’s.</p>
+  <p class="footnote">Essay with a chart of published preprint data. Not trading results. Views are my own, not my employer’s.</p>
   <p class="footer__meta"><a href="/">jakeliu.me</a> · Research note 05 · Updated 29 November 2026 · © 2026 Jake Liu</p>
 </div></footer>
 <script src="/assets/research/common.js"></script>

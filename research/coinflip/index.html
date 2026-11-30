@@ -27,6 +27,7 @@
     <li><a href="/research/sizing/">03 Sizing</a></li>
     <li><a href="/research/coinflip/" aria-current="page">04 Coin flip</a></li>
     <li><a href="/research/experiment-log/">05 Log</a></li>
+    <li><a href="/research/backtest/">06 Backtest</a></li>
     <li><a href="/">Home</a></li>
   </ul></nav>
 </div></header>
@@ -133,13 +134,30 @@
       </div>
     </div>
 
+    <h3 style="margin-top:3rem">New analysis: the best possible play under the cap</h3>
+    <div class="cols">
+      <div>
+        <p>Kelly is the right answer to an uncapped game played forever. This one has a $250 ceiling and a clock. Section 5 of the paper says a constant bet is “simple (but not strictly optimal)” here, and suggests betting below Kelly, then easing off near the cap “to glide in safely.” So I solved for the strictly optimal play: backward induction over every bankroll and every flip remaining, choosing the bet that maximises the expected payout.</p>
+        <p>The answer depends on the clock. With 300 flips the best play reaches the cap 98.6% of the time, for an expected $246.57, and the opening bet hardly matters: anything from $1 to $4 is worth within a cent of the best, $2.50 (half Kelly). What matters is easing off as the cap gets close. With only 30 flips the best opening bet is $8.00, about a third of the bankroll and well above Kelly, because there isn’t time for a small edge to compound to the cap.</p>
+      </div>
+      <div>
+        <p>The check against the paper holds. The authors estimate that a steady 10%, 15% or 20% bet reaches the cap about 95% of the time, for a game worth “just under $240,” and that 5% or 40% drops to about 70%. My simulation of the same game gives 93.8% and $237.37 for 20%, 94.1% and $241.33 for 10%, and 70.6% and 70.2% for 5% and 40%.</p>
+        <p>So the constant rule leaves only about $5 to $9 on the table over 300 flips. The large losses in the study came from betting far too much or betting tails, not from missing the clever endgame. What changes the answer is the horizon: a rule that is near-optimal over 300 flips is badly timid over 30. Sizing is always conditional on how many bets you have left.</p>
+      </div>
+    </div>
+    <div class="tablewrap"><table class="dtable" aria-label="Best possible play against constant Kelly and half Kelly, by number of flips">
+      <thead><tr><th>Flips</th><th>Best play: expected payout</th><th>Reaches $250</th><th>Opening bet</th><th>Kelly 20%: payout</th><th>Reaches $250</th><th>Half Kelly 10%: payout</th><th>Reaches $250</th></tr></thead>
+      <tbody><tr><td>30</td><td>$107.51</td><td>40%</td><td>$8.00</td><td>$73.14</td><td>8%</td><td>$45.25</td><td>0%</td></tr><tr><td>50</td><td>$139.29</td><td>53%</td><td>$6.25</td><td>$109.32</td><td>25%</td><td>$66.58</td><td>2%</td></tr><tr><td>100</td><td>$192.05</td><td>76%</td><td>$4.25</td><td>$169.57</td><td>58%</td><td>$134.07</td><td>28%</td></tr><tr class="hl"><td>300</td><td>$246.57</td><td>98.6%</td><td>$2.50</td><td>$237.37</td><td>93.8%</td><td>$241.33</td><td>94.1%</td></tr></tbody></table></div>
+    <p class="cap">60% coin, $25 start, even money, play stops at $250. Best play is solved on a $0.25 grid, so it slightly understates what continuous bets could do. Constant fractions are 200,000 simulated games each, in whole cents with a one-cent minimum, seed 20261129. Rebuild: <code>python research/scripts/coinflip_dp.py</code> writes <code>/research/data/coinflip-dp.json</code>.</p>
+
     <p class="block-title" style="margin-top:3rem">Method</p>
     <ol class="method">
       <li><span>Flips are drawn once per game from a seeded generator (mulberry32) at the heads odds on the slider (50% to 75%, default 50%), up to 300 per seed. Changing the odds reuses the same random draws, so a higher setting only turns some tails into heads. The slider locks once a game starts. Add <code>?p=0.6</code> and <code>?seed=</code> to the URL to replay a sequence.</span></li>
       <li><span>Bets are in whole cents, at even money. The bankroll is capped at $250, as in the study, and the game ends at the cap, at bust (under one cent), at the chosen length, or when you stop.</span></li>
       <li><span>Replay strategies always bet heads: Kelly bets <code>2p − 1</code> of the current bankroll (20% at the study’s 60%), half Kelly half of that, bet-it-all 100%, each with a one-cent minimum. At 50% the Kelly bet is zero, so Kelly and half Kelly sit out. They stop once they reach the cap.</span></li>
       <li><span>The Monte Carlo runs 10,000 fresh sequences per row with a fixed seed (20261129). “Your style” bets your average bet fraction and picks heads at your observed rate. Buckets follow the paper: bust under $2, maxed out at $200 or more.</span></li>
-      <li><span>Caveats: the cap and the short horizon change the optimal strategy, which the authors discuss in section 5. Real markets are not independent coin flips with a known probability, which is exactly what makes the coin version a clean test of sizing.</span></li>
+      <li><span>Best play: backward induction (dynamic programming) over a $0.25 bankroll grid and bets in $0.25 steps, maximising expected payout with the $250 cap as an absorbing state; the cap probability is tracked under that same policy. This analysis is mine, not the authors’.</span></li>
+      <li><span>Caveats: the cap and the short horizon change the optimal strategy, which the authors discuss in section 5 and the table above quantifies. Real markets are not independent coin flips with a known probability, which is exactly what makes the coin version a clean test of sizing.</span></li>
     </ol>
 
     <p class="block-title" style="margin-top:2.5rem">Sources</p>
