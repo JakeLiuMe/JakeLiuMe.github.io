@@ -336,7 +336,12 @@
  },
  {
   "date": "2026-12-01",
-  "settled_trades": 280,
-  "contracts": 7975
+  "settled_trades": 484,
+  "contracts": 15323
+ },
+ {
+  "date": "2026-12-02",
+  "settled_trades": 8,
+  "contracts": 450
  }
 ]
