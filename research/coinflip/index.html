@@ -49,7 +49,7 @@
         <div class="slider cf-odds__s"><label for="cf-p">Heads odds <output id="cf-p-o">50% heads</output></label><input id="cf-p" type="range" min="50" max="75" step="1" value="50"></div>
         <div class="cf-odds__act">
           <button type="button" class="chip" data-p="0.5" id="cf-p50" aria-pressed="true" hidden>50/50</button>
-          <p class="cf-noedge" id="cf-noedge"><span>Fair coin: no edge.</span><button type="button" class="chip chip--hot" data-p="0.6">Try the study’s 60% coin</button></p>
+          <p class="cf-noedge" id="cf-noedge"><span>Fair coin: no edge, so Kelly bets $0.</span><button type="button" class="chip chip--hot" data-p="0.6">Try the study’s 60% coin →</button></p>
           <button type="button" class="chip" data-p="0.6" id="cf-p60" hidden>60% (the study)</button>
         </div>
         <p class="cf-odds__lock" id="cf-p-lock" hidden>Odds locked for this game. Start a new game to change them.</p>
@@ -69,9 +69,10 @@
           <div class="chips" aria-label="Bet presets">
             <button type="button" data-frac="0.05">5%</button><button type="button" data-frac="0.1">10%</button>
             <button type="button" data-frac="0.2">20%</button><button type="button" data-frac="0.5">50%</button><button type="button" data-frac="1">All in</button>
+            <button type="button" class="chip-kelly" id="cf-kelly-btn" aria-pressed="false" aria-disabled="true" title="Bet the Kelly share of your bankroll on every flip">Kelly 0%</button>
           </div>
           <div class="cf-go"><button type="button" class="btn-flip" id="cf-flip">Flip</button><button type="button" class="btn-ghost" id="cf-stop">End &amp; compare</button><span class="coin" id="cf-coin" aria-live="polite">?</span></div>
-          <p class="cf-hint">The first bet is 10% of your bankroll, a middle-sized stake you can change any time. Each bet then carries over as the same share of bankroll. <span class="kb">Keys: H / T to call, Enter to flip.</span></p>
+          <p class="cf-hint">The first bet is 10% of your bankroll, a middle-sized stake you can change any time. Each bet then carries over as the same share of bankroll. The Kelly button bets the Kelly share of your bankroll, and the Kelly line on the chart shows what that sizing would have done on your flips. <span class="kb">Keys: H / T to call, Enter to flip.</span></p>
           <span class="cf-lab">Game length</span>
           <div class="seg seg--big" id="cf-len" role="group" aria-label="Game length">
             <button type="button" data-v="30" aria-pressed="false">30 flips</button>
@@ -81,7 +82,7 @@
           <ol class="cf-log" id="cf-log" aria-label="Flip history"></ol>
           <div class="cf-bar" id="cf-bar" aria-hidden="true"><b id="cf-bar-bank">$25.00</b><span><i id="cf-bar-n">flip 0 / 50</i><i id="cf-bar-d"></i></span><svg id="cf-bar-sp" width="96" height="26"></svg></div>
         </div>
-        <div class="game__chart"><svg class="cf-chart" id="cf-chart" role="img" aria-label="Line chart of your game bankroll after each flip. The dashed line marks the $25 start."></svg></div>
+        <div class="game__chart" id="cf-chartwrap"><p class="cf-key" id="cf-key" aria-hidden="true"></p><p class="cf-luck" id="cf-luck"></p><svg class="cf-chart" id="cf-chart" role="img" aria-label="Line chart of your game bankroll after each flip, beside Kelly and bet-it-all lines on the same flips. The dashed line marks the $25 start."></svg></div>
       </div>
       <div class="cf-res" id="cf-result" hidden>
         <h3>Game over</h3>
