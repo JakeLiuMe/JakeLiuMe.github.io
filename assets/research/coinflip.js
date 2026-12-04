@@ -92,31 +92,26 @@
     const turns = dur ? 2 : 3 + Math.floor(Math.random() * 2);   // look only; the outcome is already fixed
     const base = angle + 360 * turns, target = base + ((face(out) - (base % 360)) + 360) % 360;
     let main;
-    if (R.reduce) {
-      spin.style.transform = `rotateX(${target}deg)`;
-      main = spin.animate([{ opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }], { duration: 220 });
-      anims = [main];
-    } else {
-      const D = dur || 1050, lift = Math.round(coinBtn.offsetWidth * (parseFloat(getComputedStyle(coinBtn).getPropertyValue('--lift')) || 0.32));   // the stage's top padding leaves room for this
-      main = spin.animate([
-        { transform: `rotateX(${angle}deg)`, easing: 'cubic-bezier(.3,.55,.55,1)' },
-        { transform: `rotateX(${target}deg)`, offset: 0.84 },
-        { transform: `rotateX(${target + 10}deg)`, offset: 0.91 },
-        { transform: `rotateX(${target}deg)` }], { duration: D, fill: 'forwards' });
-      anims = [main,
-        tossEl.animate([
-          { transform: 'translateY(0) scale(1)', easing: 'cubic-bezier(.2,.65,.4,1)' },
-          { transform: `translateY(-${lift}px) scale(1.14)`, offset: 0.42, easing: 'cubic-bezier(.6,0,.85,.45)' },
-          { transform: 'translateY(0) scale(1)', offset: 0.84, easing: 'ease-out' },
-          { transform: 'translateY(-7px) scale(1.01)', offset: 0.92, easing: 'ease-in' },
-          { transform: 'translateY(0) scale(1)' }], { duration: D, fill: 'forwards' }),
-        shadow.animate([
-          { transform: 'scale(1)', opacity: 0.55 },
-          { transform: 'scale(.5)', opacity: 0.18, offset: 0.42 },
-          { transform: 'scale(1)', opacity: 0.55, offset: 0.84 },
-          { transform: 'scale(.92)', opacity: 0.45, offset: 0.92 },
-          { transform: 'scale(1)', opacity: 0.55 }], { duration: D, fill: 'forwards' })];
-    }
+    // Always the 3D toss, even if the computer asks for reduced motion.
+    const D = dur || 1050, lift = Math.round(coinBtn.offsetWidth * (parseFloat(getComputedStyle(coinBtn).getPropertyValue('--lift')) || 0.32));   // the stage's top padding leaves room for this
+    main = spin.animate([
+      { transform: `rotateX(${angle}deg)`, easing: 'cubic-bezier(.3,.55,.55,1)' },
+      { transform: `rotateX(${target}deg)`, offset: 0.84 },
+      { transform: `rotateX(${target + 10}deg)`, offset: 0.91 },
+      { transform: `rotateX(${target}deg)` }], { duration: D, fill: 'forwards' });
+    anims = [main,
+      tossEl.animate([
+        { transform: 'translateY(0) scale(1)', easing: 'cubic-bezier(.2,.65,.4,1)' },
+        { transform: `translateY(-${lift}px) scale(1.14)`, offset: 0.42, easing: 'cubic-bezier(.6,0,.85,.45)' },
+        { transform: 'translateY(0) scale(1)', offset: 0.84, easing: 'ease-out' },
+        { transform: 'translateY(-7px) scale(1.01)', offset: 0.92, easing: 'ease-in' },
+        { transform: 'translateY(0) scale(1)' }], { duration: D, fill: 'forwards' }),
+      shadow.animate([
+        { transform: 'scale(1)', opacity: 0.55 },
+        { transform: 'scale(.5)', opacity: 0.18, offset: 0.42 },
+        { transform: 'scale(1)', opacity: 0.55, offset: 0.84 },
+        { transform: 'scale(.92)', opacity: 0.45, offset: 0.92 },
+        { transform: 'scale(1)', opacity: 0.55 }], { duration: D, fill: 'forwards' })];
     main.onfinish = () => { if (pending && pending.done === done) flush(); };
   }
   function flip() {
@@ -303,10 +298,7 @@
       const dy = Math.min(r.bottom - innerHeight + 40, top);   // +40: room for a two-line result sentence when the run ends
       if (dy > 4) scrollBy({ top: dy, behavior: R.reduce ? 'auto' : 'smooth' });
     }
-    if (R.reduce) {   // no spinning coin: play it all at once and show the finished line
-      while (!autoStopped()) auto.last = autoStep();
-      finishAuto(false); return;
-    }
+    // Watch it play always animates, even if the computer asks for reduced motion.
     if (n <= 10) {   // short tosses, one per flip
       const per = AUTO_MS[10] / 10, step = () => {
         if (auto !== tok) return;
@@ -362,7 +354,7 @@
     const msg = () => { o.className = 'cf-out ' + (up ? 'win' : 'loss'); o.innerHTML = lead + tail; coinBtn.classList.add(up ? 'is-win' : 'is-loss'); };
     if (!n) { coinReset(); return; }
     const last = bets[n - 1].out;
-    if (land && !R.reduce) { settle(angle % 360 >= 90 && angle % 360 < 270 ? 'T' : 'H'); toss(last, msg, 650); }
+    if (land) { settle(angle % 360 >= 90 && angle % 360 < 270 ? 'T' : 'H'); toss(last, msg, 650); }
     else { cancelToss(); settle(last); msg(); }
   }
   function stopAuto(silent) {
