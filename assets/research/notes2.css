@@ -284,3 +284,11 @@
   .game--simple .cf-chart { height: 170px; }
   .game--simple .cf-key { gap: 0.2rem 0.75rem; font-size: 0.74rem; }
 }
+
+/* Visible dollar bet, on the Bet line */
+.cf-betline .cf-amt { display: inline-flex; align-items: center; gap: 0.15rem; margin: 0; padding: 0 0.55rem 0 0.65rem; min-height: 44px; border-radius: 10px; border: 1px solid rgba(244,240,230,0.28); background: rgba(244,240,230,0.06); }
+.cf-betline .cf-amt__cur { font-family: var(--mono); font-size: 1.05rem; color: var(--cream); }
+.cf-betline .cf-amt input { width: 5.6rem; min-height: 42px; padding: 0; border: 0; background: transparent; color: var(--cream); font-family: var(--mono); font-size: 1.15rem; }
+.cf-betline .cf-amt input:focus { outline: none; }
+.cf-betline .cf-amt:focus-within { border-color: var(--coral); }
+.cf-betline label { color: var(--cream-dim); }
