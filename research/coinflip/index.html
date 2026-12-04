@@ -81,7 +81,7 @@
               <p class="cf-msg" id="cf-start-msg" aria-live="polite"></p>
             </div>
             <div class="cf-odds" id="cf-odds">
-              <div class="slider cf-odds__s"><label for="cf-p">Heads odds <output id="cf-p-o">50% heads</output></label><input id="cf-p" type="range" min="50" max="75" step="1" value="50"></div>
+              <div class="slider cf-odds__s"><label for="cf-p">Heads odds <output id="cf-p-o">60% heads</output></label><input id="cf-p" type="range" min="50" max="75" step="1" value="60"></div>
               <div class="cf-odds__act">
                 <button type="button" class="chip" data-p="0.5" id="cf-p50" aria-pressed="true" hidden>50/50</button>
                 <button type="button" class="chip" data-p="0.6" id="cf-p60" hidden>60% (the study)</button>
@@ -91,8 +91,8 @@
             </div>
             <span class="cf-lab">Call it</span>
             <div class="seg seg--big" id="cf-side" role="group" aria-label="Side">
-              <button type="button" data-v="H" aria-pressed="true" id="cf-side-h">Heads · 50%</button>
-              <button type="button" data-v="T" aria-pressed="false" id="cf-side-t">Tails · 50%</button>
+              <button type="button" data-v="H" aria-pressed="true" id="cf-side-h">Heads · 60%</button>
+              <button type="button" data-v="T" aria-pressed="false" id="cf-side-t">Tails · 40%</button>
             </div>
             <span class="cf-lab">Game length</span>
             <div class="seg seg--big" id="cf-len" role="group" aria-label="Game length">
@@ -133,7 +133,7 @@
         </div>
         <div class="cf-go"><button type="button" class="btn-flip" id="cf-again">New coin, play again</button><button type="button" class="btn-ghost" id="cf-same">Replay these flips</button></div>
       </div>
-      <p class="viz__foot" style="padding-top:.9rem;border-top:1px solid rgba(244,240,230,.08)"><span><strong>Game on synthetic flips</strong> · Flips come from a seeded random generator at the heads odds you choose (default 50%). Game dollars only. No market data, not trading results.</span><span>Dashed line: <span id="cf-foot-start">$25</span> start</span></p>
+      <p class="viz__foot" style="padding-top:.9rem;border-top:1px solid rgba(244,240,230,.08)"><span><strong>Game on synthetic flips</strong> · Flips come from a seeded random generator at the heads odds you choose (default 60%, the study’s coin). Game dollars only. No market data, not trading results.</span><span>Dashed line: <span id="cf-foot-start">$25</span> start</span></p>
     </figure>
   </div></div>
 
@@ -177,7 +177,7 @@
 
     <p class="block-title" style="margin-top:3rem">Method</p>
     <ol class="method">
-      <li><span>Flips are drawn once per game from a seeded generator (mulberry32) at the heads odds on the slider (50% to 75%, default 50%), up to 1,000 per seed (the first 300 are the same as before for any seed). “Watch it play” auto-flips a fresh $25 game of 10, 100 or 1,000 flips on a new seed, with the bet size and side you have selected, and stops early at bust or the cap. Changing the odds reuses the same random draws, so a higher setting only turns some tails into heads. The slider locks once a game starts. Add <code>?p=0.6</code> and <code>?seed=</code> to the URL to replay a sequence.</span></li>
+      <li><span>Flips are drawn once per game from a seeded generator (mulberry32) at the heads odds on the slider (50% to 75%, default 60%), up to 1,000 per seed (the first 300 are the same as before for any seed). “Watch it play” auto-flips a fresh $25 game of 10, 100 or 1,000 flips on a new seed, with the bet size and side you have selected, and stops early at bust or the cap. Changing the odds reuses the same random draws, so a higher setting only turns some tails into heads. The slider locks once a game starts. Add <code>?p=0.6</code> and <code>?seed=</code> to the URL to replay a sequence.</span></li>
       <li><span>Bets are in whole cents, at even money. The bankroll is capped at $250, as in the study, and the game ends at the cap, at bust (under one cent), at the chosen length, or when you stop.</span></li>
       <li><span>Replay strategies always bet heads: Kelly bets <code>2p − 1</code> of the current bankroll (20% at the study’s 60%), half Kelly half of that, bet-it-all 100%, each with a one-cent minimum. At 50% the Kelly bet is zero, so Kelly and half Kelly sit out. They stop once they reach the cap.</span></li>
       <li><span>The Monte Carlo runs 10,000 fresh sequences per row with a fixed seed (20261129). “Your style” bets your average bet fraction and picks heads at your observed rate. Buckets follow the paper: bust under $2, maxed out at $200 or more.</span></li>

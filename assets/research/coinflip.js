@@ -6,7 +6,7 @@
   // Starting bankroll (cents) is set in More options; the win cap is always 10x the start. Default $25 start, $250 cap, as in the study.
   const START_DEF = 2500, START_MIN = 100, START_MAX = 1000000, CAP_X = 10;
   let START = START_DEF, CAP = START * CAP_X;
-  let P = 0.5;   // heads probability, 0.50-0.75; default fair coin
+  let P = 0.6;   // heads probability, 0.50-0.75; default is the study’s 60% coin so Kelly is on from the start
   const money = (c) => '$' + (c / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const pct = (x) => Math.round(x * 100);
   // Short dollars: $25, $1,000, $33.50 (cents only when there are some)
@@ -67,7 +67,7 @@
   function amt() { const r = raw(); return isFinite(r) ? Math.max(0, Math.min(bank, r)) : 0; }
   function amtUI() {
     const r = raw(), a = amt(), m = $('cf-msg');
-    $('cf-amt-pct').textContent = bank && a > 0 ? Math.round((100 * a) / bank) + '% of bankroll' : '';
+    $('cf-amt-pct').textContent = bank && a > 0 ? Math.round((100 * a) / bank) + '% · your share' : '';
     const show = $('cf-bet-show'); if (show) show.textContent = money(a);
     if (!isFinite(r) || r <= 0) { m.textContent = 'Enter a bet of at least $0.01.'; m.className = 'cf-msg warn'; }
     else if (r > bank) { m.textContent = `Capped at all-in: ${money(bank)}.`; m.className = 'cf-msg info'; }
@@ -252,7 +252,10 @@
     if (hist.length > 1) R.s('circle', { cx: f.X(kp.length - 1), cy: f.Y(kp[kp.length - 1]), r: 3.5, fill: '#F07A5F', opacity: kellyF() > 0 ? 1 : 0.5 }, svg);
     R.s('circle', { cx: f.X(hist.length - 1), cy: f.Y(bank), r: 4, fill: '#F4F0E6' }, svg);
     const kv = kp[kp.length - 1], av = ap[ap.length - 1], k0 = kellyF() <= 0;
-    $('cf-key').innerHTML = `<span class="cf-key__lead">Same flips:</span><span><i style="background:#F07A5F"></i>Kelly <b>${money(kv)}</b></span><span><i style="background:#F4F0E6"></i>You <b>${money(bank)}</b></span>`;
+    const yourShare = bank > 0 ? Math.round((100 * amt()) / bank) : 0;
+    const kellyShare = Math.round(kellyF() * 100);
+    const kellyTag = `bets ${kellyShare}%`;
+    $('cf-key').innerHTML = `<span class="cf-key__lead">Same flips:</span><span><i style="background:#F07A5F"></i>Kelly <small>${kellyTag}</small> <b>${money(kv)}</b></span><span><i style="background:#F4F0E6"></i>You <small>bet ${yourShare}%</small> <b>${money(bank)}</b></span>`;
     const g = bets.length;
     $('cf-luck').innerHTML = k0
       ? (g ? `<span>Fair coin, odds locked for this game.</span> <button type="button" class="cf-linkbtn" data-act="p60">Start over on the 60% coin</button>` : '')
@@ -291,7 +294,7 @@
   }
   function autoBet() {   // bet line during and after a run: the next bet for this bankroll and share, or $0.00 once broke
     const a = auto || lastAuto; if (!a) return;
-    if (bank >= 1) { const f = a.kelly ? kellyF() : a.frac; setBet(f, a.kelly); $('cf-amt-pct').textContent = `${Math.round(f * 100)}% of bankroll`; return; }   // the chosen share, not the penny-rounded ratio
+    if (bank >= 1) { const f = a.kelly ? kellyF() : a.frac; setBet(f, a.kelly); $('cf-amt-pct').textContent = `${Math.round(f * 100)}% · your share`; return; }   // the chosen share, not the penny-rounded ratio
     $('cf-amt').value = '0.00'; const show0 = $('cf-bet-show'); if (show0) show0.textContent = money(0); $('cf-amt-pct').textContent = ''; $('cf-msg').textContent = ''; $('cf-msg').className = 'cf-msg';
   }
   let lastAuto = null;

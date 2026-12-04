@@ -160,10 +160,10 @@
 .chips .chip-kelly[aria-pressed="true"] { color: var(--cream); border-color: var(--coral); background: rgba(240,122,95,0.14); }
 .chips .chip-kelly[aria-disabled="true"] { opacity: 0.55; }
 .cf-key { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 1rem; margin: 0 0 0.4rem; font-family: var(--sans); font-size: 0.78rem; color: var(--cream-dim); }
-.cf-key span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.cf-key span { display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap; }
 .cf-key i { width: 16px; height: 3px; border-radius: 2px; flex: none; }
 .cf-key b { font-family: var(--mono); font-weight: 500; color: var(--cream); }
-.cf-key small { font-size: 0.7rem; color: #6f6a63; }
+.cf-key small { font-size: 0.72rem; color: var(--cream-dim); }
 
 /* v2: verdict line, All-in line, luck note, stronger 60% nudge, chart under Flip on narrow screens */
 .cf-key__lead { color: var(--cream-dim); font-weight: 600; }
@@ -299,3 +299,7 @@
 .cf-start__note b { font-weight: 500; color: var(--cream); }
 .cf-start .cf-msg:empty { display: none; }
 .cf-start { padding-bottom: 0.9rem; border-bottom: 1px solid rgba(244,240,230,0.08); margin-bottom: 0.4rem; }
+
+@media (max-width: 640px) {
+  .cf-key { flex-direction: column; align-items: flex-start; gap: 0.15rem; }
+}
