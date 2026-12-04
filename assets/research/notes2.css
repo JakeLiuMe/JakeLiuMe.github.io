@@ -292,3 +292,10 @@
 .cf-betline .cf-amt input:focus { outline: none; }
 .cf-betline .cf-amt:focus-within { border-color: var(--coral); }
 .cf-betline label { color: var(--cream-dim); }
+/* Starting bankroll (More options): same dollar box as the Bet line */
+.cf-more .cf-startline { margin: 0.3rem 0 0; flex-wrap: wrap; }
+.cf-more .cf-startline .cf-amt input { width: 6.4rem; }
+.cf-start__note { margin: 0.45rem 0 0; font-family: var(--mono); font-size: 0.72rem; color: var(--cream-dim); }
+.cf-start__note b { font-weight: 500; color: var(--cream); }
+.cf-start .cf-msg:empty { display: none; }
+.cf-start { padding-bottom: 0.9rem; border-bottom: 1px solid rgba(244,240,230,0.08); margin-bottom: 0.4rem; }

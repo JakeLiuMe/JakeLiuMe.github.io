@@ -2,10 +2,22 @@
    Synthetic flips from a seeded generator, all in the browser. Game dollars only: nothing here is a trading result. */
 (function () {
   const $ = (id) => document.getElementById(id);
-  const START = 2500, CAP = 25000, MAXF = 1000;   // cents; MAXF = seeded draws per coin (enough for the 1,000-flip auto-play)
+  const MAXF = 1000;   // seeded draws per coin (enough for the 1,000-flip auto-play)
+  // Starting bankroll (cents) is set in More options; the win cap is always 10x the start. Default $25 start, $250 cap, as in the study.
+  const START_DEF = 2500, START_MIN = 100, START_MAX = 1000000, CAP_X = 10;
+  let START = START_DEF, CAP = START * CAP_X;
   let P = 0.5;   // heads probability, 0.50-0.75; default fair coin
   const money = (c) => '$' + (c / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const pct = (x) => Math.round(x * 100);
+  // Short dollars: $25, $1,000, $33.50 (cents only when there are some)
+  const usd = (c) => '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 });
+  // Chart axis labels: short dollars, and $10k and up as thousands so labels fit the margin
+  const axisUsd = (v) => (v >= 1000000 ? '$' + (Math.round(v / 1000) / 100).toLocaleString('en-US') + 'k' : usd(Math.round(v)));
+  // Round tick step (1, 2, 2.5 or 5 x 10^k cents) giving about five ticks up to max
+  function niceTicks(max) {
+    const raw = max / 5, mag = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw - 1e-9);
+    const out = []; for (let v = 0; v <= max + 1e-9; v += step) out.push(Math.round(v)); return out;
+  }
   const kellyF = () => Math.max(0, 2 * P - 1);
   const qs = new URLSearchParams(location.search);
   let seed, us, flips, N = 50, lenN = 50, axisN = 0, auto = null, autoDone = false, bank, hist, bets, side = 'H', over = false, syncBar = () => {}, kellyOn = false, curFrac = 0.1;   // kellyOn: bet tracks the Kelly share
@@ -139,7 +151,7 @@
     autoDone = false; autoUI();
     over = true; syncBar(); chart(); $('cf-play').hidden = true; $('cf-result').hidden = false;
     const n = bets.length;
-    const why = bank < 1 ? 'You went bust.' : bank >= CAP ? 'You hit the $250 cap.' : `${n} flips played.`;
+    const why = bank < 1 ? 'You went bust.' : bank >= CAP ? `You hit the ${usd(CAP)} cap.` : `${n} flips played.`;
     $('cf-why').textContent = `${why} You finished with ${money(bank)} on a ${pct(P)}% coin.`;
     const k = kellyF();
     $('cf-kelly').textContent = k > 0 ? `Kelly’s answer for a ${pct(P)}% coin: bet ${pct(k)}% of bankroll on heads every flip (2p − 1). Half Kelly bets ${Math.round(k * 50 * 10) / 10}%.` : '';
@@ -178,7 +190,7 @@
   }
   function replay(n) {
     const svg = $('cf-replay');
-    const f = R.frame(svg, { x: [0, Math.max(n, 1)], y: [0, CAP], yt: [0, 5000, 10000, 15000, 20000, 25000], yf: (v) => '$' + v / 100, xt: [0, Math.round(n / 2), n], xl: 'flip', m: { l: 48, r: 16, t: 14, b: 30 } });
+    const f = R.frame(svg, { x: [0, Math.max(n, 1)], y: [0, CAP], yt: niceTicks(CAP), yf: axisUsd, xt: [0, Math.round(n / 2), n], xl: 'flip', m: { l: 48, r: 16, t: 14, b: 30 } });
     R.s('line', { x1: f.X(0), x2: f.X(n), y1: f.Y(START), y2: f.Y(START), stroke: 'rgba(244,240,230,0.25)', 'stroke-dasharray': '3 4' }, svg);
     const rows = [];
     strats().forEach((s) => { const p = path(s.f, flips, n); rows.push([s.name, p[p.length - 1], s.col]); R.s('path', { d: R.path(p.map((v, i) => [f.X(i), f.Y(v)])), fill: 'none', stroke: s.col, 'stroke-width': 1.8, opacity: 0.9 }, svg); });
@@ -201,12 +213,14 @@
     el.classList.add('is-busy'); el.setAttribute('aria-busy', 'true');
     let busy = el.querySelector('.mc-busy'); if (!busy) { busy = document.createElement('p'); busy.className = 'mc-busy'; el.prepend(busy); }
     busy.textContent = 'Simulating 10,000 games…';
+    // The paper's buckets (bust under $2, maxed out at $200+ on a $25 start, $250 cap) scaled to the chosen start and cap
+    const bustT = Math.round(START * 0.08), maxT = Math.round(CAP * 0.8);
     const res = []; let t0 = performance.now(), done = 0;
     for (const s of list) {
       const c = [0, 0, 0, 0], finals = new Float64Array(RUNS);
       for (let r = 0; r < RUNS; r++) {
         const v = final(s.f, n, s.hs == null ? 1 : s.hs, rng); finals[r] = v;
-        c[v < 200 ? 0 : v < START ? 1 : v < 20000 ? 2 : 3]++; done++;
+        c[v < bustT ? 0 : v < START ? 1 : v < maxT ? 2 : 3]++; done++;
         if ((r & 63) === 0 && performance.now() - t0 > 8) {
           busy.textContent = `Simulating 10,000 games… ${Math.round((100 * done) / (RUNS * list.length))}%`;
           await yieldNow(); if (tok !== mcToken) return; t0 = performance.now();
@@ -216,12 +230,12 @@
       res.push({ s, c: c.map((x) => x / RUNS), med: finals[RUNS >> 1] });
     }
     if (tok !== mcToken) return;
-    const lab = ['Bust (under $2)', 'Lost money', 'Up, under $200', 'Maxed out ($200+)'];
+    const lab = [`Bust (under ${usd(bustT)})`, 'Lost money', `Up, under ${usd(maxT)}`, `Maxed out (${usd(maxT)}+)`];
     const cols = ['#7A1F2B', '#8E8A84', '#5d7f86', '#F07A5F'];
     el.innerHTML = res.map((r) => `<div class="mc-row"><p class="mc-name"><i style="background:${r.s.col}"></i>${r.s.name}<span>median ${money(r.med)}</span></p>
       <div class="mc-bar">${r.c.map((x, i) => `<span style="width:${(x * 100).toFixed(2)}%;background:${cols[i]}" title="${lab[i]}: ${(x * 100).toFixed(1)}%">${x >= 0.07 ? Math.round(x * 100) + '%' : ''}</span>`).join('')}</div></div>`).join('')
       + `<p class="mc-legend">${lab.map((l, i) => `<span><i style="background:${cols[i]}"></i>${l}</span>`).join('')}</p>
-      <p class="mc-note">${RUNS.toLocaleString()} fresh sequences of ${n} flips per row on a ${pct(P)}% coin, fixed seed 20261129. Buckets use the paper’s definitions of bust (under $2) and maxing out ($200 or more). In the study itself, on a 60% coin, 28% of players went bust and 21% maxed out.</p>`;
+      <p class="mc-note">${RUNS.toLocaleString()} fresh sequences of ${n} flips per row on a ${pct(P)}% coin, ${START === START_DEF ? '' : `${usd(START)} start, ${usd(CAP)} cap, `}fixed seed 20261129. ${START === START_DEF ? 'Buckets use the paper’s definitions of bust (under $2) and maxing out ($200 or more).' : `Buckets scale the paper’s definitions (bust under $2, maxing out at $200 or more, on a $25 start) to your ${usd(START)} start: bust under ${usd(bustT)}, maxed out at ${usd(maxT)} or more.`} In the study itself, on a 60% coin, 28% of players went bust and 21% maxed out.</p>`;
     el.classList.remove('is-busy'); el.setAttribute('aria-busy', 'false');
   }
 
@@ -229,11 +243,11 @@
     const svg = $('cf-chart'), n = Math.max(axisN || N, 1);
     const kp = path(kellyF(), flips, hist.length - 1);   // Kelly on the same flips so far: always heads, same rules as the replay
     const ap = path(1, flips, hist.length - 1);   // bet it all, same flips and rules as the replay
-    const ymax = Math.max(5000, ...hist, ...kp, ...ap) * 1.1;
-    const f = R.frame(svg, { x: [0, n], y: [0, ymax], yt: [0, 2500, 5000, 10000, 15000, 20000, 25000].filter((v) => v <= ymax), yf: (v) => '$' + v / 100, xt: [...new Set([0, Math.round(n / 2), n])], xl: 'flip', m: { l: 48, r: 14, t: 12, b: 30 } });
+    const ymax = Math.max(2 * START, ...hist, ...kp, ...ap) * 1.1;
+    const f = R.frame(svg, { x: [0, n], y: [0, ymax], yt: [0, 1, 2, 4, 6, 8, 10].map((k) => k * START).filter((v) => v <= ymax), yf: axisUsd, xt: [...new Set([0, Math.round(n / 2), n])], xl: 'flip', m: { l: 48, r: 14, t: 12, b: 30 } });
     R.s('line', { x1: f.X(0), x2: f.X(n), y1: f.Y(START), y2: f.Y(START), stroke: 'rgba(244,240,230,0.25)', 'stroke-dasharray': '3 4' }, svg);
     if (hist.length > 1) R.s('path', { d: R.path(hist.map((v, i) => [f.X(i), f.Y(v)])) + `L${f.X(hist.length - 1)} ${f.Y(0)}L${f.X(0)} ${f.Y(0)}Z`, fill: 'rgba(244,240,230,0.07)' }, svg);
-    if (hist.length > 1) R.s('path', { d: R.path(kp.map((v, i) => [f.X(i), f.Y(v)])), fill: 'none', stroke: '#F07A5F', 'stroke-width': kellyF() > 0 ? 2 : 1.6, opacity: kellyF() > 0 ? 0.95 : 0.45 }, svg);   // fair coin: Kelly sits flat on the $25 line, so keep it quiet
+    if (hist.length > 1) R.s('path', { d: R.path(kp.map((v, i) => [f.X(i), f.Y(v)])), fill: 'none', stroke: '#F07A5F', 'stroke-width': kellyF() > 0 ? 2 : 1.6, opacity: kellyF() > 0 ? 0.95 : 0.45 }, svg);   // fair coin: Kelly sits flat on the start line, so keep it quiet
     R.s('path', { d: R.path(hist.map((v, i) => [f.X(i), f.Y(v)])), fill: 'none', stroke: '#F4F0E6', 'stroke-width': 2.4 }, svg);
     if (hist.length > 1) R.s('circle', { cx: f.X(kp.length - 1), cy: f.Y(kp[kp.length - 1]), r: 3.5, fill: '#F07A5F', opacity: kellyF() > 0 ? 1 : 0.5 }, svg);
     R.s('circle', { cx: f.X(hist.length - 1), cy: f.Y(bank), r: 4, fill: '#F4F0E6' }, svg);
@@ -246,14 +260,14 @@
   }
   $('cf-luck').addEventListener('click', (e) => {
     const a = e.target.closest('[data-act]'); if (!a) return;
-    if (a.dataset.act === 'p60') { reset(); setP(0.6, true); toGame(); notice('New game on the study’s 60% coin. Fresh $25.'); }
+    if (a.dataset.act === 'p60') { reset(); setP(0.6, true); toGame(); notice(`New game on the study’s 60% coin. Fresh ${usd(START)}.`); }
     else if (over && !$('cf-result').hidden) $('cf-mc').parentElement.scrollIntoView({ behavior: R.reduce ? 'auto' : 'smooth', block: 'start' });
     else if (bets.length) end(true);   // ends the game, then scrolls straight to the 10,000-game results
     else notice('Flip at least once, then the 10,000-game results are one tap away.');
   });
 
 
-  // Auto-play ("Watch it play"): a fresh $25 game of 10, 100 or 1,000 flips on a new coin, using the bet size,
+  // Auto-play ("Watch it play"): a fresh game at the starting bankroll of 10, 100 or 1,000 flips on a new coin, using the bet size,
   // side and odds currently selected. Same bet rules as a manual flip; the line draws as it goes and stays on screen.
   const AUTO_MS = { 10: 5000, 100: 8000, 1000: 12000 };
   const fmtN = (x) => x.toLocaleString('en-US');
@@ -263,10 +277,10 @@
     fb.classList.toggle('is-stop', run);
     $('cf-stop').disabled = run;
     document.querySelectorAll('#cf-auto [data-n]').forEach((b) => { b.disabled = run; b.setAttribute('aria-pressed', String(run && +b.dataset.n === auto.n)); });
-    document.querySelectorAll('#cf-play .chips--bet button, #cf-side button, #cf-amt, #cf-len button').forEach((b) => { b.disabled = run; });
+    document.querySelectorAll('#cf-play .chips--bet button, #cf-side button, #cf-amt, #cf-start, #cf-len button').forEach((b) => { b.disabled = run; });
     $('cf-game').classList.toggle('is-auto', run);
   }
-  function autoStep() {   // one flip, same math as flip(): whole cents, one-cent minimum, capped at all-in and at $250
+  function autoStep() {   // one flip, same math as flip(): whole cents, one-cent minimum, capped at all-in and at the cap
     const frac = auto.kelly ? kellyF() : auto.frac;
     const a = Math.max(0, Math.min(bank, Math.max(1, Math.min(bank, Math.round(bank * frac)))));
     const out = flips[bets.length], win = out === side;
@@ -286,7 +300,7 @@
     if (auto) return;
     flush();
     const kelly = kellyOn && kellyF() > 0, frac = curFrac != null ? curFrac : (bank > 0 ? amt() / bank : 0.1);
-    newSeed(qs.has('seed') ? seed : null); reset();   // fresh $25 game, so the whole line is drawn from the start
+    newSeed(qs.has('seed') ? seed : null); reset();   // fresh game at the starting bankroll, so the whole line is drawn from the start
     N = n; if (kelly) setBet(kellyF(), true); else setBet(frac);
     auto = { n, kelly, frac: kelly ? kellyF() : frac, t0: performance.now(), raf: 0, timer: 0, log: [], spin: null, last: 'H' };
     autoUI(); lock(); ui(); chart();
@@ -345,7 +359,7 @@
     const broke = bank < 1, d = bank - START, up = d >= 0;
     const lead = broke ? '' : bank >= CAP ? '' : stopped ? `Stopped at flip ${fmtN(n)}. ` : `${fmtN(n)} flips. `;
     const tail = broke ? `<b>You lost.</b> ${stopped ? `Stopped at flip ${fmtN(n)}, broke.` : `Broke at flip ${fmtN(n)}.`}`
-      : bank >= CAP ? `You hit the <b>$250 cap</b> at flip ${fmtN(n)}.`
+      : bank >= CAP ? `You hit the <b>${usd(CAP)} cap</b> at flip ${fmtN(n)}.`
       : d > 0 ? `You finished up <b>${money(d)}</b>, with ${money(bank)}.`
       : d < 0 ? `You finished down <b>${money(-d)}</b>, with ${money(bank)} left.`
       : `You finished even, at <b>${money(bank)}</b>.`;
@@ -369,14 +383,39 @@
   R.seg($('cf-hz'), (v) => { horizon = v; mc(); });
   $('cf-p').addEventListener('input', (e) => setP(+e.target.value / 100, true));
   document.querySelectorAll('#cf-game [data-p]').forEach((b) => b.addEventListener('click', () => setP(+b.dataset.p, true)));
-  $('cf-try60').addEventListener('click', () => { reset(); setP(0.6, true); toGame(); notice('New game on the study’s 60% coin. Fresh $25.'); });
+  // Starting bankroll (More options): whole cents, $1 to $10,000, cap 10x. Any change starts a new game at the new start.
+  function startUI() {
+    const s = usd(START), c = usd(CAP);
+    $('cf-start').value = (START / 100).toFixed(2);
+    $('cf-start-cap').textContent = c;
+    $('cf-t-start').textContent = s; $('cf-t-cap').textContent = c; $('cf-cap').textContent = c; $('cf-foot-start').textContent = s;
+    $('cf-auto').setAttribute('aria-label', `Watch it play: auto-flip a fresh ${s} game`);
+    $('cf-chart').setAttribute('aria-label', `Line chart of your game bankroll after each flip, beside Kelly and bet-it-all lines on the same flips. The dashed line marks the ${s} start; the game stops at the ${c} cap.`);
+  }
+  function startMsg(t, cls) { const m = $('cf-start-msg'); m.textContent = t; m.className = 'cf-msg' + (cls ? ' ' + cls : ''); }
+  function applyStart() {
+    if (auto) return;
+    const v = parseFloat($('cf-start').value);
+    if (!isFinite(v) || Math.round(v * 100) < START_MIN) { startMsg(`Enter at least $1.00. Kept ${usd(START)}.`, 'warn'); startUI(); return; }
+    let c = Math.round(v * 100), clamped = false;
+    if (c > START_MAX) { c = START_MAX; clamped = true; }
+    startMsg(clamped ? 'The most is $10,000. Set to $10,000.' : '', clamped ? 'info' : '');
+    if (c === START) { startUI(); return; }
+    const underway = bets.length > 0 || over || autoDone;
+    START = c; CAP = c * CAP_X; startUI(); reset();
+    notice(underway ? `New game: fresh ${usd(START)} start, ${usd(CAP)} cap.` : `Starting bankroll ${usd(START)}. Cap ${usd(CAP)}.`);
+    if (history.replaceState) { const u = new URL(location.href); if (START === START_DEF) u.searchParams.delete('start'); else u.searchParams.set('start', (START / 100).toFixed(2).replace(/\.00$/, '')); history.replaceState(null, '', u); }
+  }
+  $('cf-start').addEventListener('change', applyStart);
+  $('cf-start').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); applyStart(); } });
+  $('cf-try60').addEventListener('click', () => { reset(); setP(0.6, true); toGame(); notice(`New game on the study’s 60% coin. Fresh ${usd(START)}.`); });
   document.querySelectorAll('[data-frac]').forEach((b) => b.addEventListener('click', () => { flush(); if (!over) setBet(+b.dataset.frac); }));
   $('cf-amt').addEventListener('input', () => { flush(); kellyOn = false; curFrac = null; document.querySelectorAll('.chips--bet [data-frac]').forEach((b) => b.setAttribute('aria-pressed', 'false')); amtUI(); });
-  $('cf-flip').addEventListener('click', () => { if (autoDone) { newSeed(qs.has('seed') ? seed : null); reset(); notice('Fresh $25. Odds unlocked.'); } else flip(); });
+  $('cf-flip').addEventListener('click', () => { if (autoDone) { newSeed(qs.has('seed') ? seed : null); reset(); notice(`Fresh ${usd(START)}. Odds unlocked.`); } else flip(); });
   coinBtn.addEventListener('click', flip);
   $('cf-stop').addEventListener('click', () => { flush(); if (auto) return; if (autoDone) { end(); return; } if (over) return; if (bets.length) end(); else notice('Flip at least once before comparing.'); });
-  $('cf-again').addEventListener('click', () => { newSeed(); reset(); toGame(); notice('New coin, fresh $25. Odds unlocked.'); });
-  $('cf-same').addEventListener('click', () => { reset(); toGame(); notice('Reset: same flips, fresh $25. Odds unlocked.'); });
+  $('cf-again').addEventListener('click', () => { newSeed(); reset(); toGame(); notice(`New coin, fresh ${usd(START)}. Odds unlocked.`); });
+  $('cf-same').addEventListener('click', () => { reset(); toGame(); notice(`Reset: same flips, fresh ${usd(START)}. Odds unlocked.`); });
   document.addEventListener('keydown', (e) => {
     if (over || auto || (e.target.tagName === 'INPUT' && e.key !== 'Enter')) return;
     if (e.key === 'h' || e.key === 'H') { flush(); side = 'H'; ui(); }
@@ -384,6 +423,8 @@
     else if (e.key === 'Enter' && document.activeElement && document.activeElement.closest && document.activeElement.closest('#cf-play')) { e.preventDefault(); flip(); }
   });
   if (qs.has('p')) { let q = parseFloat(qs.get('p')); if (q > 1) q /= 100; if (isFinite(q)) P = Math.min(0.75, Math.max(0.5, Math.round(q * 100) / 100)); }
+  if (qs.has('start')) { const s = Math.round(parseFloat(qs.get('start')) * 100); if (isFinite(s)) { START = Math.min(START_MAX, Math.max(START_MIN, s)); CAP = START * CAP_X; } }
+  startUI();
   newSeed(qs.has('seed') ? parseInt(qs.get('seed'), 10) : null); setP(P); reset();
   // Narrow screens: move the chart (with its Kelly line) right under the Flip row so it is seen while flipping
   const wrap = $('cf-chartwrap'), mq = window.matchMedia ? matchMedia('(max-width: 979px)') : null;

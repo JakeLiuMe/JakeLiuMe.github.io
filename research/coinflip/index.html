@@ -43,11 +43,11 @@
   <div class="viz-band viz-band--game"><div class="wrap">
     <figure class="viz cf" style="margin:0" id="cf-game">
       <div class="viz__bar">
-        <p class="viz__title"><b>The coin game</b> · game dollars, $25 start, $250 cap</p>
+        <p class="viz__title"><b>The coin game</b> · game dollars, <span id="cf-t-start">$25</span> start, <span id="cf-t-cap">$250</span> cap</p>
       </div>
       <div class="game game--simple">
         <div class="game__side" id="cf-play">
-          <div class="cf-stat"><b id="cf-bank" aria-live="polite">$25.00</b><span>flip <i id="cf-n">0 / 50</i> · $250 cap</span></div>
+          <div class="cf-stat"><b id="cf-bank" aria-live="polite">$25.00</b><span>flip <i id="cf-n">0 / 50</i> · <span id="cf-cap">$250</span> cap</span></div>
           <p class="cf-notice" id="cf-notice" role="status" hidden></p>
           <div class="cf-stage">
             <button type="button" class="qcoin" id="cf-coin" aria-label="The quarter. Press to flip it." aria-describedby="cf-out">
@@ -75,6 +75,11 @@
           <div class="cf-auto" id="cf-auto" role="group" aria-label="Watch it play: auto-flip a fresh $25 game"><span class="cf-auto__lab">Watch it play</span><button type="button" data-n="10" aria-pressed="false" aria-label="Auto-play 10 flips">10</button><button type="button" data-n="100" aria-pressed="false" aria-label="Auto-play 100 flips">100</button><button type="button" data-n="1000" aria-pressed="false" aria-label="Auto-play 1,000 flips">1,000</button><span class="cf-auto__unit">flips</span></div>
           <details class="cf-more" id="cf-more">
             <summary>More options</summary>
+            <div class="cf-start" id="cf-start-row">
+              <p class="cf-betline cf-startline"><label for="cf-start">Starting bankroll</label><span class="cf-amt"><span class="cf-amt__cur" aria-hidden="true">$</span><input id="cf-start" type="number" inputmode="decimal" min="1" max="10000" step="0.01" value="25.00" aria-describedby="cf-start-note cf-start-msg"></span></p>
+              <p class="cf-start__note" id="cf-start-note">Cap <b id="cf-start-cap">$250</b>, always 10× the start. Changing it starts a new game.</p>
+              <p class="cf-msg" id="cf-start-msg" aria-live="polite"></p>
+            </div>
             <div class="cf-odds" id="cf-odds">
               <div class="slider cf-odds__s"><label for="cf-p">Heads odds <output id="cf-p-o">50% heads</output></label><input id="cf-p" type="range" min="50" max="75" step="1" value="50"></div>
               <div class="cf-odds__act">
@@ -128,7 +133,7 @@
         </div>
         <div class="cf-go"><button type="button" class="btn-flip" id="cf-again">New coin, play again</button><button type="button" class="btn-ghost" id="cf-same">Replay these flips</button></div>
       </div>
-      <p class="viz__foot" style="padding-top:.9rem;border-top:1px solid rgba(244,240,230,.08)"><span><strong>Game on synthetic flips</strong> · Flips come from a seeded random generator at the heads odds you choose (default 50%). Game dollars only. No market data, not trading results.</span><span>Dashed line: $25 start</span></p>
+      <p class="viz__foot" style="padding-top:.9rem;border-top:1px solid rgba(244,240,230,.08)"><span><strong>Game on synthetic flips</strong> · Flips come from a seeded random generator at the heads odds you choose (default 50%). Game dollars only. No market data, not trading results.</span><span>Dashed line: <span id="cf-foot-start">$25</span> start</span></p>
     </figure>
   </div></div>
 
