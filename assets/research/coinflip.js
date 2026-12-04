@@ -2,13 +2,13 @@
    Synthetic flips from a seeded generator, all in the browser. Game dollars only: nothing here is a trading result. */
 (function () {
   const $ = (id) => document.getElementById(id);
-  const START = 2500, CAP = 25000, MAXF = 300;   // cents
+  const START = 2500, CAP = 25000, MAXF = 1000;   // cents; MAXF = seeded draws per coin (enough for the 1,000-flip auto-play)
   let P = 0.5;   // heads probability, 0.50-0.75; default fair coin
   const money = (c) => '$' + (c / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const pct = (x) => Math.round(x * 100);
   const kellyF = () => Math.max(0, 2 * P - 1);
   const qs = new URLSearchParams(location.search);
-  let seed, us, flips, N = 50, bank, hist, bets, side = 'H', over = false, syncBar = () => {}, kellyOn = false, curFrac = 0.1;   // kellyOn: bet tracks the Kelly share
+  let seed, us, flips, N = 50, lenN = 50, axisN = 0, auto = null, autoDone = false, bank, hist, bets, side = 'H', over = false, syncBar = () => {}, kellyOn = false, curFrac = 0.1;   // kellyOn: bet tracks the Kelly share
 
   function newSeed(s) {
     seed = s != null && isFinite(s) ? s >>> 0 : (crypto.getRandomValues(new Uint32Array(1))[0] >>> 0);
@@ -39,10 +39,10 @@
     clearTimeout(noticeT); noticeT = setTimeout(() => { el.hidden = true; }, 3500);
   }
   function reset() {
-    mcToken++;
+    mcToken++; stopAuto(true); N = lenN; axisN = 0; lastAuto = null;
     bank = START; hist = [START]; bets = []; over = false;
     $('cf-result').hidden = true; $('cf-play').hidden = false; $('cf-log').innerHTML = ''; coinReset(); syncBar();
-    kellyOn = false; setBet(0.1); ui(); chart(); lock();
+    kellyOn = false; setBet(0.1); autoDone = false; autoUI(); ui(); chart(); lock();
   }
   function setBet(frac, kelly) {
     kellyOn = !!kelly; curFrac = frac;
@@ -63,8 +63,8 @@
   }
   function ui() {
     $('cf-bank').textContent = money(bank);
-    $('cf-n').textContent = `${bets.length} / ${N}`;
-    $('cf-bar-bank').textContent = money(bank); $('cf-bar-n').textContent = `flip ${bets.length} / ${N}`;
+    $('cf-n').textContent = `${bets.length.toLocaleString('en-US')} / ${N.toLocaleString('en-US')}`;
+    $('cf-bar-bank').textContent = money(bank); $('cf-bar-n').textContent = `flip ${bets.length.toLocaleString('en-US')} / ${N.toLocaleString('en-US')}`;
     const d = bank - START; $('cf-bar-d').textContent = (d >= 0 ? '+' : '−') + money(Math.abs(d)) + ' vs start';
     $('cf-bar-d').className = d >= 0 ? 'up' : 'dn';
     const sp = $('cf-bar-sp'), w = 96, h = 26, mx = Math.max(START * 1.2, ...hist), y0 = (h - (START / mx) * h).toFixed(1);
@@ -86,10 +86,10 @@
   function cancelToss() { const had = pending; pending = null; if (had) settle(had.out); }
   function flush() { const p = pending; if (!p) return; pending = null; settle(p.out); p.done(); }
   function coinReset() { cancelToss(); settle('H'); coinBtn.classList.remove('is-win', 'is-loss'); outIdle(); }
-  function toss(out, done) {
+  function toss(out, done, dur) {
     pending = { out, done };
     coinBtn.classList.remove('is-win', 'is-loss'); coinBtn.classList.add('is-air');
-    const turns = 3 + Math.floor(Math.random() * 2);   // look only; the outcome is already fixed
+    const turns = dur ? 2 : 3 + Math.floor(Math.random() * 2);   // look only; the outcome is already fixed
     const base = angle + 360 * turns, target = base + ((face(out) - (base % 360)) + 360) % 360;
     let main;
     if (R.reduce) {
@@ -97,7 +97,7 @@
       main = spin.animate([{ opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }], { duration: 220 });
       anims = [main];
     } else {
-      const D = 1050, lift = Math.round(coinBtn.offsetWidth * (parseFloat(getComputedStyle(coinBtn).getPropertyValue('--lift')) || 0.32));   // the stage's top padding leaves room for this
+      const D = dur || 1050, lift = Math.round(coinBtn.offsetWidth * (parseFloat(getComputedStyle(coinBtn).getPropertyValue('--lift')) || 0.32));   // the stage's top padding leaves room for this
       main = spin.animate([
         { transform: `rotateX(${angle}deg)`, easing: 'cubic-bezier(.3,.55,.55,1)' },
         { transform: `rotateX(${target}deg)`, offset: 0.84 },
@@ -120,6 +120,7 @@
     main.onfinish = () => { if (pending && pending.done === done) flush(); };
   }
   function flip() {
+    if (auto) { stopAuto(); return; }   // during auto-play, Flip (and the coin, and Enter) means stop
     flush();
     if (over) return;
     const a = amt(); if (a <= 0) { amtUI(); $('cf-more').open = true; $('cf-amt').focus(); return; }
@@ -140,6 +141,7 @@
     });
   }
   function end(toMc) {
+    autoDone = false; autoUI();
     over = true; syncBar(); chart(); $('cf-play').hidden = true; $('cf-result').hidden = false;
     const n = bets.length;
     const why = bank < 1 ? 'You went bust.' : bank >= CAP ? 'You hit the $250 cap.' : `${n} flips played.`;
@@ -229,17 +231,17 @@
   }
 
   function chart() {
-    const svg = $('cf-chart'), n = Math.max(N, 1);
+    const svg = $('cf-chart'), n = Math.max(axisN || N, 1);
     const kp = path(kellyF(), flips, hist.length - 1);   // Kelly on the same flips so far: always heads, same rules as the replay
     const ap = path(1, flips, hist.length - 1);   // bet it all, same flips and rules as the replay
     const ymax = Math.max(5000, ...hist, ...kp, ...ap) * 1.1;
-    const f = R.frame(svg, { x: [0, n], y: [0, ymax], yt: [0, 2500, 5000, 10000, 15000, 20000, 25000].filter((v) => v <= ymax), yf: (v) => '$' + v / 100, xt: [0, Math.round(n / 2), n], xl: 'flip', m: { l: 48, r: 14, t: 12, b: 30 } });
+    const f = R.frame(svg, { x: [0, n], y: [0, ymax], yt: [0, 2500, 5000, 10000, 15000, 20000, 25000].filter((v) => v <= ymax), yf: (v) => '$' + v / 100, xt: [...new Set([0, Math.round(n / 2), n])], xl: 'flip', m: { l: 48, r: 14, t: 12, b: 30 } });
     R.s('line', { x1: f.X(0), x2: f.X(n), y1: f.Y(START), y2: f.Y(START), stroke: 'rgba(244,240,230,0.25)', 'stroke-dasharray': '3 4' }, svg);
     if (hist.length > 1) R.s('path', { d: R.path(hist.map((v, i) => [f.X(i), f.Y(v)])) + `L${f.X(hist.length - 1)} ${f.Y(0)}L${f.X(0)} ${f.Y(0)}Z`, fill: 'rgba(244,240,230,0.07)' }, svg);
     if (hist.length > 1) R.s('path', { d: R.path(ap.map((v, i) => [f.X(i), f.Y(v)])), fill: 'none', stroke: '#C9A0DC', 'stroke-width': 1.5, opacity: 0.6 }, svg);
-    if (hist.length > 1) R.s('path', { d: R.path(kp.map((v, i) => [f.X(i), f.Y(v)])), fill: 'none', stroke: '#F07A5F', 'stroke-width': 2, opacity: 0.95 }, svg);
+    if (hist.length > 1) R.s('path', { d: R.path(kp.map((v, i) => [f.X(i), f.Y(v)])), fill: 'none', stroke: '#F07A5F', 'stroke-width': kellyF() > 0 ? 2 : 1.6, opacity: kellyF() > 0 ? 0.95 : 0.45 }, svg);   // fair coin: Kelly sits flat on the $25 line, so keep it quiet
     R.s('path', { d: R.path(hist.map((v, i) => [f.X(i), f.Y(v)])), fill: 'none', stroke: '#F4F0E6', 'stroke-width': 2.4 }, svg);
-    if (hist.length > 1) R.s('circle', { cx: f.X(kp.length - 1), cy: f.Y(kp[kp.length - 1]), r: 3.5, fill: '#F07A5F' }, svg);
+    if (hist.length > 1) R.s('circle', { cx: f.X(kp.length - 1), cy: f.Y(kp[kp.length - 1]), r: 3.5, fill: '#F07A5F', opacity: kellyF() > 0 ? 1 : 0.5 }, svg);
     R.s('circle', { cx: f.X(hist.length - 1), cy: f.Y(bank), r: 4, fill: '#F4F0E6' }, svg);
     const kv = kp[kp.length - 1], av = ap[ap.length - 1], k0 = kellyF() <= 0;
     $('cf-key').innerHTML = `<span class="cf-key__lead">Same flips:</span><span><i style="background:#F07A5F"></i>Kelly <b>${money(kv)}</b></span><span><i style="background:#F4F0E6"></i>You <b>${money(bank)}</b></span><span><i style="background:#C9A0DC"></i>All in <b>${money(av)}</b>${av < 1 && hist.length > 1 ? ' (bust)' : ''}</span>`;
@@ -251,14 +253,128 @@
   $('cf-luck').addEventListener('click', (e) => {
     const a = e.target.closest('[data-act]'); if (!a) return;
     if (a.dataset.act === 'p60') { reset(); setP(0.6, true); toGame(); notice('New game on the study’s 60% coin. Fresh $25.'); }
-    else if (over) $('cf-mc').parentElement.scrollIntoView({ behavior: R.reduce ? 'auto' : 'smooth', block: 'start' });
+    else if (over && !$('cf-result').hidden) $('cf-mc').parentElement.scrollIntoView({ behavior: R.reduce ? 'auto' : 'smooth', block: 'start' });
     else if (bets.length) end(true);   // ends the game, then scrolls straight to the 10,000-game results
     else notice('Flip at least once, then the 10,000-game results are one tap away.');
   });
 
+
+  // Auto-play ("Watch it play"): a fresh $25 game of 10, 100 or 1,000 flips on a new coin, using the bet size,
+  // side and odds currently selected. Same bet rules as a manual flip; the line draws as it goes and stays on screen.
+  const AUTO_MS = { 10: 5000, 100: 8000, 1000: 12000 };
+  const fmtN = (x) => x.toLocaleString('en-US');
+  function autoUI() {
+    const run = !!auto, fb = $('cf-flip');
+    fb.textContent = run ? 'Stop' : autoDone ? 'New game' : 'Flip';
+    fb.classList.toggle('is-stop', run);
+    $('cf-stop').disabled = run;
+    document.querySelectorAll('#cf-auto [data-n]').forEach((b) => { b.disabled = run; b.setAttribute('aria-pressed', String(run && +b.dataset.n === auto.n)); });
+    document.querySelectorAll('#cf-play .chips--bet button, #cf-side button, #cf-amt, #cf-len button').forEach((b) => { b.disabled = run; });
+    $('cf-game').classList.toggle('is-auto', run);
+  }
+  function autoStep() {   // one flip, same math as flip(): whole cents, one-cent minimum, capped at all-in and at $250
+    const frac = auto.kelly ? kellyF() : auto.frac;
+    const a = Math.max(0, Math.min(bank, Math.max(1, Math.min(bank, Math.round(bank * frac)))));
+    const out = flips[bets.length], win = out === side;
+    bets.push({ a, frac: a / bank, side, out, win });
+    bank = Math.min(CAP, bank + (win ? a : -a)); hist.push(bank);
+    auto.log.push(`<li class="${win ? 'w' : 'l'}"><span>#${bets.length}</span> ${money(a)} on ${sideWord(side)} → ${sideWord(out)} <b>${win ? '+' : '−'}${money(a)}</b></li>`);
+    return out;
+  }
+  function autoBet() {   // bet line during and after a run: the next bet for this bankroll and share, or $0.00 once broke
+    const a = auto || lastAuto; if (!a) return;
+    if (bank >= 1) { const f = a.kelly ? kellyF() : a.frac; setBet(f, a.kelly); $('cf-amt-pct').textContent = `${Math.round(f * 100)}% of bankroll`; return; }   // the chosen share, not the penny-rounded ratio
+    $('cf-amt').value = '0.00'; $('cf-bet-show').textContent = money(0); $('cf-amt-pct').textContent = ''; $('cf-msg').textContent = ''; $('cf-msg').className = 'cf-msg';
+  }
+  let lastAuto = null;
+  const autoStopped = () => bank < 1 || bank >= CAP || bets.length >= auto.n;
+  function autoPlay(n) {
+    if (auto) return;
+    flush();
+    const kelly = kellyOn && kellyF() > 0, frac = curFrac != null ? curFrac : (bank > 0 ? amt() / bank : 0.1);
+    newSeed(qs.has('seed') ? seed : null); reset();   // fresh $25 game, so the whole line is drawn from the start
+    N = n; if (kelly) setBet(kellyF(), true); else setBet(frac);
+    auto = { n, kelly, frac: kelly ? kellyF() : frac, t0: performance.now(), raf: 0, timer: 0, log: [], spin: null, last: 'H' };
+    autoUI(); lock(); ui(); chart();
+    const o = $('cf-out'); o.className = 'cf-out'; o.innerHTML = `Auto-playing <b>${fmtN(n)}</b> flips…`;
+    const tok = auto;
+    if (mq && mq.matches) {   // phone: bring the chart fully into view (without pushing the coin under the header) so the line is watched
+      const r = wrap.getBoundingClientRect(), top = $('cf-bank').getBoundingClientRect().top - 72;
+      const dy = Math.min(r.bottom - innerHeight + 40, top);   // +40: room for a two-line result sentence when the run ends
+      if (dy > 4) scrollBy({ top: dy, behavior: R.reduce ? 'auto' : 'smooth' });
+    }
+    if (R.reduce) {   // no spinning coin: play it all at once and show the finished line
+      while (!autoStopped()) auto.last = autoStep();
+      finishAuto(false); return;
+    }
+    if (n <= 10) {   // short tosses, one per flip
+      const per = AUTO_MS[10] / 10, step = () => {
+        if (auto !== tok) return;
+        if (autoStopped()) { finishAuto(false); return; }
+        const out = autoStep(), win = out === side; auto.last = out; lock();
+        o.className = 'cf-out'; o.innerHTML = `Flip <b>${bets.length}</b> of ${fmtN(n)}…`;
+        toss(out, () => {
+          if (auto !== tok) return;
+          coinBtn.classList.add(win ? 'is-win' : 'is-loss');
+          ui(); chart(); flushLog(); autoBet();
+          auto.timer = setTimeout(step, 40);
+        }, per - 40);
+      };
+      step(); return;
+    }
+    // 100 and 1,000: the quarter spins in the air while the flips stream in at a steady rate
+    coinBtn.classList.remove('is-win', 'is-loss'); coinBtn.classList.add('is-air');
+    const lift = Math.round(coinBtn.offsetWidth * 0.12);
+    auto.spin = [
+      spin.animate([{ transform: `rotateX(${angle}deg)` }, { transform: `rotateX(${angle + 360}deg)` }], { duration: 260, iterations: Infinity }),
+      tossEl.animate([{ transform: 'translateY(0) scale(1)' }, { transform: `translateY(-${lift}px) scale(1.06)` }], { duration: 300, fill: 'forwards', easing: 'ease-out' }),
+      shadow.animate([{ transform: 'scale(1)', opacity: 0.55 }, { transform: 'scale(.75)', opacity: 0.3 }], { duration: 300, fill: 'forwards' })];
+    const D = AUTO_MS[n] || 12000;
+    const frame = (now) => {
+      if (auto !== tok) return;
+      const want = Math.min(n, Math.ceil(((now - auto.t0) / D) * n));
+      while (bets.length < want && !autoStopped()) auto.last = autoStep();
+      if (bets.length === want || autoStopped()) lock();
+      ui(); chart(); flushLog(); autoBet();
+      o.className = 'cf-out'; o.innerHTML = `Flip <b>${fmtN(bets.length)}</b> of ${fmtN(n)} · ${money(bank)}`;
+      if (autoStopped()) finishAuto(true); else auto.raf = requestAnimationFrame(frame);
+    };
+    auto.raf = requestAnimationFrame(frame);
+  }
+  function flushLog() { if (auto && auto.log.length) { $('cf-log').insertAdjacentHTML('afterbegin', auto.log.reverse().join('')); auto.log = []; } }
+  function finishAuto(land, stopped) {
+    const a = auto; if (!a) return;
+    cancelAnimationFrame(a.raf); clearTimeout(a.timer); flushLog();
+    if (a.spin) { a.spin.forEach((x) => x.cancel()); a.spin = null; }
+    auto = null; autoDone = true; over = true; lastAuto = a;
+    const n = bets.length;
+    if (n && n < a.n) axisN = n;   // ended early (broke, cap or Stop): the finished line uses the full chart width
+    autoBet();
+    ui(); chart(); lock(); autoUI(); syncBar();
+    const broke = bank < 1, d = bank - START, up = d >= 0;
+    const lead = broke ? '' : bank >= CAP ? '' : stopped ? `Stopped at flip ${fmtN(n)}. ` : `${fmtN(n)} flips. `;
+    const tail = broke ? `<b>You lost.</b> ${stopped ? `Stopped at flip ${fmtN(n)}, broke.` : `Broke at flip ${fmtN(n)}.`}`
+      : bank >= CAP ? `You hit the <b>$250 cap</b> at flip ${fmtN(n)}.`
+      : d > 0 ? `You finished up <b>${money(d)}</b>, with ${money(bank)}.`
+      : d < 0 ? `You finished down <b>${money(-d)}</b>, with ${money(bank)} left.`
+      : `You finished even, at <b>${money(bank)}</b>.`;
+    const o = $('cf-out');
+    const msg = () => { o.className = 'cf-out ' + (up ? 'win' : 'loss'); o.innerHTML = lead + tail; coinBtn.classList.add(up ? 'is-win' : 'is-loss'); };
+    if (!n) { coinReset(); return; }
+    const last = bets[n - 1].out;
+    if (land && !R.reduce) { settle(angle % 360 >= 90 && angle % 360 < 270 ? 'T' : 'H'); toss(last, msg, 650); }
+    else { cancelToss(); settle(last); msg(); }
+  }
+  function stopAuto(silent) {
+    if (!auto) return;
+    if (silent) { const a = auto; cancelAnimationFrame(a.raf); clearTimeout(a.timer); if (a.spin) a.spin.forEach((x) => x.cancel()); auto = null; autoUI(); cancelToss(); return; }
+    cancelToss(); finishAuto(true, true);
+  }
+  document.querySelectorAll('#cf-auto [data-n]').forEach((b) => b.addEventListener('click', () => autoPlay(+b.dataset.n)));
+
   const toGame = () => $('cf-game').scrollIntoView({ behavior: R.reduce ? 'auto' : 'smooth', block: 'start' });
   R.seg($('cf-side'), (v) => { flush(); side = v; ui(); });
-  R.seg($('cf-len'), (v) => { N = +v; if (!bets.length) { ui(); chart(); } });
+  R.seg($('cf-len'), (v) => { lenN = +v; if (!bets.length && !auto) { N = lenN; ui(); chart(); } });
   R.seg($('cf-hz'), (v) => { horizon = v; mc(); });
   $('cf-p').addEventListener('input', (e) => setP(+e.target.value / 100, true));
   document.querySelectorAll('#cf-game [data-p]').forEach((b) => b.addEventListener('click', () => setP(+b.dataset.p, true)));
@@ -268,6 +384,7 @@
     if (kellyF() <= 0) {   // top banner already says this; pulse it instead of repeating the sentence
       const el = $('cf-noedge');
       if (el && !el.hidden) {
+        $('cf-more').open = true;   // the fair-coin note lives in More options
         el.classList.remove('is-nudged'); void el.offsetWidth; el.classList.add('is-nudged');
         const r = el.getBoundingClientRect();
         if (r.bottom < 8 || r.top > innerHeight - 8) el.scrollIntoView({ behavior: R.reduce ? 'auto' : 'smooth', block: 'center' });
@@ -277,13 +394,13 @@
     flush(); if (!over) setBet(kellyF(), true);
   });
   $('cf-amt').addEventListener('input', () => { flush(); kellyOn = false; curFrac = null; document.querySelectorAll('.chips--bet [data-frac]').forEach((b) => b.setAttribute('aria-pressed', 'false')); $('cf-kelly-btn').setAttribute('aria-pressed', 'false'); amtUI(); });
-  $('cf-flip').addEventListener('click', flip);
+  $('cf-flip').addEventListener('click', () => { if (autoDone) { newSeed(qs.has('seed') ? seed : null); reset(); notice('Fresh $25. Odds unlocked.'); } else flip(); });
   coinBtn.addEventListener('click', flip);
-  $('cf-stop').addEventListener('click', () => { flush(); if (over) return; if (bets.length) end(); else notice('Flip at least once before comparing.'); });
+  $('cf-stop').addEventListener('click', () => { flush(); if (auto) return; if (autoDone) { end(); return; } if (over) return; if (bets.length) end(); else notice('Flip at least once before comparing.'); });
   $('cf-again').addEventListener('click', () => { newSeed(); reset(); toGame(); notice('New coin, fresh $25. Odds unlocked.'); });
   $('cf-same').addEventListener('click', () => { reset(); toGame(); notice('Reset: same flips, fresh $25. Odds unlocked.'); });
   document.addEventListener('keydown', (e) => {
-    if (over || (e.target.tagName === 'INPUT' && e.key !== 'Enter')) return;
+    if (over || auto || (e.target.tagName === 'INPUT' && e.key !== 'Enter')) return;
     if (e.key === 'h' || e.key === 'H') { flush(); side = 'H'; ui(); }
     else if (e.key === 't' || e.key === 'T') { flush(); side = 'T'; ui(); }
     else if (e.key === 'Enter' && document.activeElement && document.activeElement.closest && document.activeElement.closest('#cf-play')) { e.preventDefault(); flip(); }
@@ -293,7 +410,7 @@
   // Narrow screens: move the chart (with its Kelly line) right under the Flip row so it is seen while flipping
   const wrap = $('cf-chartwrap'), mq = window.matchMedia ? matchMedia('(max-width: 979px)') : null;
   const place = () => {
-    const goRow = document.querySelector('#cf-play .cf-go');
+    const goRow = $('cf-auto') || document.querySelector('#cf-play .cf-go');
     if (mq && mq.matches) { if (wrap.parentNode !== $('cf-play')) { goRow.after(wrap); wrap.classList.add('is-inline'); } }
     else if (wrap.parentNode !== $('cf-play').parentNode) { $('cf-play').after(wrap); wrap.classList.remove('is-inline'); }
     chart();
