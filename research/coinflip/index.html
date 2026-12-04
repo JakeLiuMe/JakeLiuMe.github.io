@@ -37,7 +37,7 @@
     <p class="kicker">Research note 04 · Sizing, played</p>
     <h1>Find the edge. <em>Then size it.</em></h1>
     <p class="r-hero__dek"><span class="dek-long">In 2016, 61 finance-trained players got $25 and a coin that lands heads 60% of the time. 28% went bust. </span>Set the odds, size each bet, then watch Kelly replay your exact flips.</p>
-    <p class="hero-row"><span class="badge">A game on synthetic flips · not trading results</span><a class="play-cue" href="#cf-game">Play below ↓</a></p>
+    <p class="hero-row"><span class="badge">A game on synthetic flips · not trading results</span></p>
   </div></section>
 
   <div class="viz-band viz-band--game"><div class="wrap">
@@ -45,44 +45,65 @@
       <div class="viz__bar">
         <p class="viz__title"><b>The coin game</b> · game dollars, $25 start, $250 cap</p>
       </div>
-      <div class="cf-odds" id="cf-odds">
-        <div class="slider cf-odds__s"><label for="cf-p">Heads odds <output id="cf-p-o">50% heads</output></label><input id="cf-p" type="range" min="50" max="75" step="1" value="50"></div>
-        <div class="cf-odds__act">
-          <button type="button" class="chip" data-p="0.5" id="cf-p50" aria-pressed="true" hidden>50/50</button>
-          <p class="cf-noedge" id="cf-noedge"><span>Fair coin: no edge, so Kelly bets $0.</span><button type="button" class="chip chip--hot" data-p="0.6">Try the study’s 60% coin →</button></p>
-          <button type="button" class="chip" data-p="0.6" id="cf-p60" hidden>60% (the study)</button>
-        </div>
-        <p class="cf-odds__lock" id="cf-p-lock" hidden>Odds locked for this game. Start a new game to change them.</p>
-      </div>
-      <div class="game">
+      <div class="game game--simple">
         <div class="game__side" id="cf-play">
-          <div class="cf-stat"><b id="cf-bank" aria-live="polite">$25.00</b><span>flip <i id="cf-n">0 / 50</i></span></div>
+          <div class="cf-stat"><b id="cf-bank" aria-live="polite">$25.00</b><span>flip <i id="cf-n">0 / 50</i> · $250 cap</span></div>
           <p class="cf-notice" id="cf-notice" role="status" hidden></p>
-          <span class="cf-lab">Call it</span>
-          <div class="seg seg--big" id="cf-side" role="group" aria-label="Side">
-            <button type="button" data-v="H" aria-pressed="true" id="cf-side-h">Heads · 50%</button>
-            <button type="button" data-v="T" aria-pressed="false" id="cf-side-t">Tails · 50%</button>
+          <div class="cf-stage">
+            <button type="button" class="qcoin" id="cf-coin" aria-label="The quarter. Press to flip it." aria-describedby="cf-out">
+              <span class="qcoin__shadow" id="cf-shadow" aria-hidden="true"></span>
+              <span class="qcoin__toss" id="cf-toss" aria-hidden="true">
+                <span class="qcoin__spin" id="cf-spin">
+                  <span class="qcoin__edge" id="cf-edge"></span>
+                  <span class="qcoin__face qcoin__face--h">
+                    <img src="/assets/research/quarter-heads.webp" width="512" height="512" alt="" decoding="async">
+                  </span>
+                  <span class="qcoin__face qcoin__face--t">
+                    <img src="/assets/research/quarter-tails.webp" width="512" height="512" alt="" decoding="async">
+                  </span>
+                </span>
+              </span>
+            </button>
+            <p class="cf-out" id="cf-out" aria-live="polite">You’re on <b>heads</b>. Pick a bet, then flip.</p>
           </div>
-          <label class="cf-lab" for="cf-amt">Bet (game dollars)</label>
-          <div class="cf-amt"><input id="cf-amt" type="number" inputmode="decimal" min="0.01" step="0.01" value="2.50" aria-describedby="cf-msg"><output id="cf-amt-pct"></output></div>
+          <p class="cf-betline">Bet <b id="cf-bet-show">$2.50</b> <output id="cf-amt-pct"></output></p>
           <p class="cf-msg" id="cf-msg" aria-live="polite"></p>
-          <div class="chips" aria-label="Bet presets">
-            <button type="button" data-frac="0.05">5%</button><button type="button" data-frac="0.1">10%</button>
-            <button type="button" data-frac="0.2">20%</button><button type="button" data-frac="0.5">50%</button><button type="button" data-frac="1">All in</button>
+          <div class="chips chips--bet" aria-label="Bet size">
+            <button type="button" data-frac="0.05">5%</button><button type="button" data-frac="0.1">10%</button><button type="button" data-frac="0.25">25%</button><button type="button" data-frac="1">All in</button>
             <button type="button" class="chip-kelly" id="cf-kelly-btn" aria-pressed="false" aria-disabled="true" title="Bet the Kelly share of your bankroll on every flip">Kelly 0%</button>
           </div>
-          <div class="cf-go"><button type="button" class="btn-flip" id="cf-flip">Flip</button><button type="button" class="btn-ghost" id="cf-stop">End &amp; compare</button><span class="coin" id="cf-coin" aria-live="polite">?</span></div>
-          <p class="cf-hint">The first bet is 10% of your bankroll, a middle-sized stake you can change any time. Each bet then carries over as the same share of bankroll. The Kelly button bets the Kelly share of your bankroll, and the Kelly line on the chart shows what that sizing would have done on your flips. <span class="kb">Keys: H / T to call, Enter to flip.</span></p>
-          <span class="cf-lab">Game length</span>
-          <div class="seg seg--big" id="cf-len" role="group" aria-label="Game length">
-            <button type="button" data-v="30" aria-pressed="false">30 flips</button>
-            <button type="button" data-v="50" aria-pressed="true">50 flips</button>
-            <button type="button" data-v="100" aria-pressed="false">100 flips</button>
-          </div>
-          <ol class="cf-log" id="cf-log" aria-label="Flip history"></ol>
+          <p class="cf-noedge" id="cf-noedge"><span>Fair coin: no edge, so Kelly bets $0.</span><button type="button" class="cf-linkbtn" data-p="0.6">Try the study’s 60% coin</button></p>
+          <div class="cf-go"><button type="button" class="btn-flip" id="cf-flip">Flip</button><button type="button" class="btn-ghost" id="cf-stop">End &amp; compare</button></div>
+          <details class="cf-more" id="cf-more">
+            <summary>More options</summary>
+            <div class="cf-odds" id="cf-odds">
+              <div class="slider cf-odds__s"><label for="cf-p">Heads odds <output id="cf-p-o">50% heads</output></label><input id="cf-p" type="range" min="50" max="75" step="1" value="50"></div>
+              <div class="cf-odds__act">
+                <button type="button" class="chip" data-p="0.5" id="cf-p50" aria-pressed="true" hidden>50/50</button>
+                <button type="button" class="chip" data-p="0.6" id="cf-p60" hidden>60% (the study)</button>
+              </div>
+              <p class="cf-odds__lock" id="cf-p-lock" hidden>Odds locked for this game. Start a new game to change them.</p>
+            </div>
+            <span class="cf-lab">Call it</span>
+            <div class="seg seg--big" id="cf-side" role="group" aria-label="Side">
+              <button type="button" data-v="H" aria-pressed="true" id="cf-side-h">Heads · 50%</button>
+              <button type="button" data-v="T" aria-pressed="false" id="cf-side-t">Tails · 50%</button>
+            </div>
+            <label class="cf-lab" for="cf-amt">Exact bet (game dollars)</label>
+            <div class="cf-amt"><input id="cf-amt" type="number" inputmode="decimal" min="0.01" step="0.01" value="2.50" aria-describedby="cf-msg"></div>
+            <span class="cf-lab">Game length</span>
+            <div class="seg seg--big" id="cf-len" role="group" aria-label="Game length">
+              <button type="button" data-v="30" aria-pressed="false">30 flips</button>
+              <button type="button" data-v="50" aria-pressed="true">50 flips</button>
+              <button type="button" data-v="100" aria-pressed="false">100 flips</button>
+            </div>
+            <p class="cf-hint">Each bet carries over as the same share of your bankroll. The Kelly line on the chart shows what Kelly sizing would have done on your flips. <span class="kb">Keys: H / T to call, Enter to flip.</span></p>
+            <span class="cf-lab">Flip history</span>
+            <ol class="cf-log" id="cf-log" aria-label="Flip history"></ol>
+          </details>
           <div class="cf-bar" id="cf-bar" aria-hidden="true"><b id="cf-bar-bank">$25.00</b><span><i id="cf-bar-n">flip 0 / 50</i><i id="cf-bar-d"></i></span><svg id="cf-bar-sp" width="96" height="26"></svg></div>
         </div>
-        <div class="game__chart" id="cf-chartwrap"><p class="cf-key" id="cf-key" aria-hidden="true"></p><p class="cf-luck" id="cf-luck"></p><svg class="cf-chart" id="cf-chart" role="img" aria-label="Line chart of your game bankroll after each flip, beside Kelly and bet-it-all lines on the same flips. The dashed line marks the $25 start."></svg></div>
+        <div class="game__chart" id="cf-chartwrap"><p class="cf-key" id="cf-key" aria-hidden="true"></p><svg class="cf-chart" id="cf-chart" role="img" aria-label="Line chart of your game bankroll after each flip, beside Kelly and bet-it-all lines on the same flips. The dashed line marks the $25 start."></svg><p class="cf-luck" id="cf-luck"></p></div>
       </div>
       <div class="cf-res" id="cf-result" hidden>
         <h3>Game over</h3>
@@ -178,6 +199,7 @@
 </main>
 <footer class="footer"><div class="wrap footer__inner">
   <p class="footnote">A game on synthetic flips. Not trading results, and not investment advice. Views are my own, not my employer’s.</p>
+  <p class="footnote cf-credit">Coin photos. Heads: <a href="https://commons.wikimedia.org/wiki/File:2021-P_US_Quarter_Obverse.jpg" rel="noopener">2021-P quarter obverse</a>, United States Mint image (public domain). Tails: “<a href="https://commons.wikimedia.org/wiki/File:George_Washington_25%C2%A2_silver_coin_(1963)_(reverse)_(53020710787).jpg" rel="noopener">George Washington 25¢ silver coin (1963) (reverse)</a>” by <a href="https://www.flickr.com/people/47445767@N05" rel="noopener">James St. John</a>, licensed <a href="https://creativecommons.org/licenses/by/2.0/" rel="noopener">CC BY 2.0</a>. Both cropped to a circle; tails also color-adjusted.</p>
   <p class="footer__meta"><a href="/">jakeliu.me</a> · Research note 04 · Updated 29 November 2026 · © 2026 Jake Liu</p>
 </div></footer>
 <script src="/assets/research/common.js"></script>

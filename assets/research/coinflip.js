@@ -8,7 +8,7 @@
   const pct = (x) => Math.round(x * 100);
   const kellyF = () => Math.max(0, 2 * P - 1);
   const qs = new URLSearchParams(location.search);
-  let seed, us, flips, N = 50, bank, hist, bets, side = 'H', over = false, syncBar = () => {}, kellyOn = false;   // kellyOn: bet tracks the Kelly share
+  let seed, us, flips, N = 50, bank, hist, bets, side = 'H', over = false, syncBar = () => {}, kellyOn = false, curFrac = 0.1;   // kellyOn: bet tracks the Kelly share
 
   function newSeed(s) {
     seed = s != null && isFinite(s) ? s >>> 0 : (crypto.getRandomValues(new Uint32Array(1))[0] >>> 0);
@@ -21,7 +21,7 @@
     P = Math.min(0.75, Math.max(0.5, Math.round(p * 100) / 100));
     if (us) flips = us.map((u) => (u < P ? 'H' : 'T'));
     $('cf-p').value = pct(P); $('cf-p-o').textContent = pct(P) + '% heads';
-    document.querySelectorAll('#cf-odds [data-p]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.p === P)));
+    document.querySelectorAll('#cf-game [data-p]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.p === P)));
     $('cf-side-h').textContent = `Heads · ${pct(P)}%`; $('cf-side-t').textContent = `Tails · ${100 - pct(P)}%`;
     const kb = $('cf-kelly-btn'), kf = kellyF(); kb.textContent = `Kelly ${pct(kf)}%`; kb.setAttribute('aria-disabled', String(kf <= 0));
     if (bets && !bets.length) chart();
@@ -30,8 +30,8 @@
   }
   function lock() {
     const on = bets.length > 0;
-    $('cf-p').disabled = on; document.querySelectorAll('#cf-odds [data-p]').forEach((b) => { b.disabled = on; });
-    $('cf-odds').classList.toggle('is-locked', on); $('cf-p-lock').hidden = !on;
+    $('cf-p').disabled = on; document.querySelectorAll('#cf-game [data-p]').forEach((b) => { b.disabled = on; });
+    $('cf-odds').classList.toggle('is-locked', on); $('cf-p-lock').hidden = !on; $('cf-noedge').hidden = on || P > 0.5;
   }
   let noticeT;
   function notice(msg) {
@@ -41,11 +41,12 @@
   function reset() {
     mcToken++;
     bank = START; hist = [START]; bets = []; over = false;
-    $('cf-result').hidden = true; $('cf-play').hidden = false; $('cf-log').innerHTML = ''; $('cf-coin').textContent = '?'; $('cf-coin').className = 'coin'; syncBar();
+    $('cf-result').hidden = true; $('cf-play').hidden = false; $('cf-log').innerHTML = ''; coinReset(); syncBar();
     kellyOn = false; setBet(0.1); ui(); chart(); lock();
   }
   function setBet(frac, kelly) {
-    kellyOn = !!kelly;
+    kellyOn = !!kelly; curFrac = frac;
+    document.querySelectorAll('.chips--bet [data-frac]').forEach((b) => b.setAttribute('aria-pressed', String(!kellyOn && Math.abs(+b.dataset.frac - frac) < 1e-9)));
     const el = $('cf-amt'); el.max = (bank / 100).toFixed(2);
     el.value = (Math.max(1, Math.min(bank, Math.round(bank * frac))) / 100).toFixed(2); amtUI();
     const kb = $('cf-kelly-btn'); if (kb) kb.setAttribute('aria-pressed', String(kellyOn));
@@ -55,6 +56,7 @@
   function amtUI() {
     const r = raw(), a = amt(), m = $('cf-msg');
     $('cf-amt-pct').textContent = bank && a > 0 ? Math.round((100 * a) / bank) + '% of bankroll' : '';
+    $('cf-bet-show').textContent = money(a);
     if (!isFinite(r) || r <= 0) { m.textContent = 'Enter a bet of at least $0.01.'; m.className = 'cf-msg warn'; }
     else if (r > bank) { m.textContent = `Capped at all-in: ${money(bank)}.`; m.className = 'cf-msg info'; }
     else { m.textContent = ''; m.className = 'cf-msg'; }
@@ -69,19 +71,73 @@
     sp.setAttribute('viewBox', `0 0 ${w} ${h}`);
     sp.innerHTML = `<line x1="0" x2="${w}" y1="${y0}" y2="${y0}" stroke="rgba(244,240,230,.25)" stroke-dasharray="2 3"/><path d="${R.path(hist.map((v, i) => [(i / Math.max(N, 1)) * w, h - (v / mx) * (h - 2) - 1]))}" fill="none" stroke="#F4F0E6" stroke-width="1.6"/>`;
     document.querySelectorAll('#cf-side button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === side)));
+    if (!bets.length && !pending) outIdle();
+  }
+  const sideWord = (v) => (v === 'H' ? 'heads' : 'tails');
+  function outIdle() { const o = $('cf-out'); o.className = 'cf-out'; o.innerHTML = `You’re on <b>${sideWord(side)}</b>. Pick a bet, then flip.`; }
+
+  // The quarter: a CSS 3D coin (two SVG faces and a reeded edge) that is tossed on each flip.
+  // The outcome is decided first by the seeded flips; the toss only shows it.
+  const spin = $('cf-spin'), tossEl = $('cf-toss'), shadow = $('cf-shadow'), coinBtn = $('cf-coin');
+  for (let i = 0; i < 16; i++) { const e = document.createElement('i'); e.style.setProperty('--i', i); $('cf-edge').appendChild(e); }
+  let angle = 0, anims = [], pending = null;
+  const face = (out) => (out === 'T' ? 180 : 0);
+  function settle(out) { anims.forEach((a) => a.cancel()); anims = []; angle = face(out); spin.style.transform = `rotateX(${angle}deg)`; coinBtn.classList.remove('is-air'); }
+  function cancelToss() { const had = pending; pending = null; if (had) settle(had.out); }
+  function flush() { const p = pending; if (!p) return; pending = null; settle(p.out); p.done(); }
+  function coinReset() { cancelToss(); settle('H'); coinBtn.classList.remove('is-win', 'is-loss'); outIdle(); }
+  function toss(out, done) {
+    pending = { out, done };
+    coinBtn.classList.remove('is-win', 'is-loss'); coinBtn.classList.add('is-air');
+    const turns = 3 + Math.floor(Math.random() * 2);   // look only; the outcome is already fixed
+    const base = angle + 360 * turns, target = base + ((face(out) - (base % 360)) + 360) % 360;
+    let main;
+    if (R.reduce) {
+      spin.style.transform = `rotateX(${target}deg)`;
+      main = spin.animate([{ opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }], { duration: 220 });
+      anims = [main];
+    } else {
+      const D = 1050, lift = Math.round(coinBtn.offsetWidth * (parseFloat(getComputedStyle(coinBtn).getPropertyValue('--lift')) || 0.32));   // the stage's top padding leaves room for this
+      main = spin.animate([
+        { transform: `rotateX(${angle}deg)`, easing: 'cubic-bezier(.3,.55,.55,1)' },
+        { transform: `rotateX(${target}deg)`, offset: 0.84 },
+        { transform: `rotateX(${target + 10}deg)`, offset: 0.91 },
+        { transform: `rotateX(${target}deg)` }], { duration: D, fill: 'forwards' });
+      anims = [main,
+        tossEl.animate([
+          { transform: 'translateY(0) scale(1)', easing: 'cubic-bezier(.2,.65,.4,1)' },
+          { transform: `translateY(-${lift}px) scale(1.14)`, offset: 0.42, easing: 'cubic-bezier(.6,0,.85,.45)' },
+          { transform: 'translateY(0) scale(1)', offset: 0.84, easing: 'ease-out' },
+          { transform: 'translateY(-7px) scale(1.01)', offset: 0.92, easing: 'ease-in' },
+          { transform: 'translateY(0) scale(1)' }], { duration: D, fill: 'forwards' }),
+        shadow.animate([
+          { transform: 'scale(1)', opacity: 0.55 },
+          { transform: 'scale(.5)', opacity: 0.18, offset: 0.42 },
+          { transform: 'scale(1)', opacity: 0.55, offset: 0.84 },
+          { transform: 'scale(.92)', opacity: 0.45, offset: 0.92 },
+          { transform: 'scale(1)', opacity: 0.55 }], { duration: D, fill: 'forwards' })];
+    }
+    main.onfinish = () => { if (pending && pending.done === done) flush(); };
   }
   function flip() {
+    flush();
     if (over) return;
-    const a = amt(); if (a <= 0) { amtUI(); $('cf-amt').focus(); return; }
-    const out = flips[bets.length], win = out === side;
+    const a = amt(); if (a <= 0) { amtUI(); $('cf-more').open = true; $('cf-amt').focus(); return; }
+    const out = flips[bets.length], win = out === side, onSide = side;
     bets.push({ a, frac: a / bank, side, out, win });
     bank = Math.min(CAP, bank + (win ? a : -a)); hist.push(bank);
-    const coin = $('cf-coin'); coin.textContent = out; coin.className = 'coin ' + (win ? 'win' : 'loss');
-    void coin.offsetWidth; coin.classList.add('pop');
-    $('cf-log').insertAdjacentHTML('afterbegin', `<li class="${win ? 'w' : 'l'}"><span>#${bets.length}</span> ${money(a)} on ${side === 'H' ? 'heads' : 'tails'} → ${out === 'H' ? 'heads' : 'tails'} <b>${win ? '+' : '−'}${money(a)}</b></li>`);
-    const f = bets[bets.length - 1].frac; if (bank > 0) { if (kellyOn) setBet(kellyF(), true); else setBet(f); }   // same share of bankroll next time
-    ui(); chart(); lock();
-    if (bank < 1 || bank >= CAP || bets.length >= N) end();
+    lock();
+    const o = $('cf-out'); o.className = 'cf-out'; o.innerHTML = `Flipping… <b>${money(a)}</b> on ${sideWord(onSide)}`;
+    const carry = curFrac != null ? curFrac : bets[bets.length - 1].frac, k = kellyOn;
+    toss(out, () => {
+      coinBtn.classList.add(win ? 'is-win' : 'is-loss');
+      o.className = 'cf-out ' + (win ? 'win' : 'loss');
+      o.innerHTML = `<b>${out === 'H' ? 'Heads' : 'Tails'}.</b> You ${win ? 'won' : 'lost'} ${money(a)}.`;
+      $('cf-log').insertAdjacentHTML('afterbegin', `<li class="${win ? 'w' : 'l'}"><span>#${bets.length}</span> ${money(a)} on ${sideWord(onSide)} → ${sideWord(out)} <b>${win ? '+' : '−'}${money(a)}</b></li>`);
+      if (bank > 0) { if (k) setBet(kellyF(), true); else setBet(carry); }   // same share of bankroll next time
+      ui(); chart();
+      if (bank < 1 || bank >= CAP || bets.length >= N) end();
+    });
   }
   function end(toMc) {
     over = true; syncBar(); chart(); $('cf-play').hidden = true; $('cf-result').hidden = false;
@@ -189,8 +245,8 @@
     $('cf-key').innerHTML = `<span class="cf-key__lead">Same flips:</span><span><i style="background:#F07A5F"></i>Kelly <b>${money(kv)}</b></span><span><i style="background:#F4F0E6"></i>You <b>${money(bank)}</b></span><span><i style="background:#C9A0DC"></i>All in <b>${money(av)}</b>${av < 1 && hist.length > 1 ? ' (bust)' : ''}</span>`;
     const g = bets.length;
     $('cf-luck').innerHTML = k0
-      ? (g ? `<span>Odds are locked.</span> <button type="button" class="cf-linkbtn cf-linkbtn--hot" data-act="p60">Start over on the 60% coin</button>` : '')   // before the first flip the top banner is the only message
-      : `<span>Kelly and All in always bet heads. One game can go either way.</span> <button type="button" class="cf-linkbtn" data-act="mc">${over ? 'See 10,000 games ↓' : g ? 'End game & see 10,000 games →' : 'Flip once to see 10,000 games'}</button>`;
+      ? (g ? `<span>Fair coin, odds locked for this game.</span> <button type="button" class="cf-linkbtn" data-act="p60">Start over on the 60% coin</button>` : '')
+      : (g ? `<span>Kelly and All in always bet heads. One game can go either way.</span>${over ? ' <button type="button" class="cf-linkbtn" data-act="mc">See 10,000 games ↓</button>' : ''}` : '');   // nothing extra before the first flip
   }
   $('cf-luck').addEventListener('click', (e) => {
     const a = e.target.closest('[data-act]'); if (!a) return;
@@ -201,13 +257,13 @@
   });
 
   const toGame = () => $('cf-game').scrollIntoView({ behavior: R.reduce ? 'auto' : 'smooth', block: 'start' });
-  R.seg($('cf-side'), (v) => { side = v; });
+  R.seg($('cf-side'), (v) => { flush(); side = v; ui(); });
   R.seg($('cf-len'), (v) => { N = +v; if (!bets.length) { ui(); chart(); } });
   R.seg($('cf-hz'), (v) => { horizon = v; mc(); });
   $('cf-p').addEventListener('input', (e) => setP(+e.target.value / 100, true));
-  document.querySelectorAll('#cf-odds [data-p]').forEach((b) => b.addEventListener('click', () => setP(+b.dataset.p, true)));
+  document.querySelectorAll('#cf-game [data-p]').forEach((b) => b.addEventListener('click', () => setP(+b.dataset.p, true)));
   $('cf-try60').addEventListener('click', () => { reset(); setP(0.6, true); toGame(); notice('New game on the study’s 60% coin. Fresh $25.'); });
-  document.querySelectorAll('[data-frac]').forEach((b) => b.addEventListener('click', () => setBet(+b.dataset.frac)));
+  document.querySelectorAll('[data-frac]').forEach((b) => b.addEventListener('click', () => { flush(); if (!over) setBet(+b.dataset.frac); }));
   $('cf-kelly-btn').addEventListener('click', () => {
     if (kellyF() <= 0) {   // top banner already says this; pulse it instead of repeating the sentence
       const el = $('cf-noedge');
@@ -218,17 +274,18 @@
       }
       return;
     }
-    if (!over) setBet(kellyF(), true);
+    flush(); if (!over) setBet(kellyF(), true);
   });
-  $('cf-amt').addEventListener('input', () => { kellyOn = false; $('cf-kelly-btn').setAttribute('aria-pressed', 'false'); amtUI(); });
+  $('cf-amt').addEventListener('input', () => { flush(); kellyOn = false; curFrac = null; document.querySelectorAll('.chips--bet [data-frac]').forEach((b) => b.setAttribute('aria-pressed', 'false')); $('cf-kelly-btn').setAttribute('aria-pressed', 'false'); amtUI(); });
   $('cf-flip').addEventListener('click', flip);
-  $('cf-stop').addEventListener('click', () => { if (bets.length) end(); else notice('Flip at least once before comparing.'); });
+  coinBtn.addEventListener('click', flip);
+  $('cf-stop').addEventListener('click', () => { flush(); if (over) return; if (bets.length) end(); else notice('Flip at least once before comparing.'); });
   $('cf-again').addEventListener('click', () => { newSeed(); reset(); toGame(); notice('New coin, fresh $25. Odds unlocked.'); });
   $('cf-same').addEventListener('click', () => { reset(); toGame(); notice('Reset: same flips, fresh $25. Odds unlocked.'); });
   document.addEventListener('keydown', (e) => {
     if (over || (e.target.tagName === 'INPUT' && e.key !== 'Enter')) return;
-    if (e.key === 'h' || e.key === 'H') { side = 'H'; ui(); }
-    else if (e.key === 't' || e.key === 'T') { side = 'T'; ui(); }
+    if (e.key === 'h' || e.key === 'H') { flush(); side = 'H'; ui(); }
+    else if (e.key === 't' || e.key === 'T') { flush(); side = 'T'; ui(); }
     else if (e.key === 'Enter' && document.activeElement && document.activeElement.closest && document.activeElement.closest('#cf-play')) { e.preventDefault(); flip(); }
   });
   if (qs.has('p')) { let q = parseFloat(qs.get('p')); if (q > 1) q /= 100; if (isFinite(q)) P = Math.min(0.75, Math.max(0.5, Math.round(q * 100) / 100)); }
