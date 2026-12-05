@@ -9,6 +9,11 @@
 .cf-stat { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
 .cf-stat b { font-family: var(--serif); font-weight: 500; font-size: clamp(2rem, 4vw, 2.6rem); letter-spacing: -0.02em; color: var(--cream); font-variant-numeric: lining-nums tabular-nums; }
 .cf-stat span { font-family: var(--mono); font-size: 0.78rem; color: var(--cream-dim); }
+.cf-stat__meta { display: flex; align-items: center; gap: 0.55rem; flex: none; }
+.cf-reset { flex: none; margin: 0; padding: 0 0.7rem; min-height: 36px; border-radius: 8px; border: 1px solid rgba(244,240,230,0.2); background: transparent; color: var(--cream-dim); font-family: var(--sans); font-weight: 600; font-size: 0.76rem; letter-spacing: 0.03em; cursor: pointer; }
+.cf-reset:hover:not(:disabled) { color: var(--cream); border-color: rgba(244,240,230,0.4); }
+.cf-reset:disabled { opacity: 0.4; cursor: not-allowed; }
+.cf-reset:focus-visible { outline: 2px solid var(--coral); outline-offset: 2px; }
 .cf-lab { display: block; margin-top: 1rem; font-family: var(--sans); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cream-dim); }
 .seg--big button { min-height: 44px; padding: 0 1.1rem; font-size: 0.82rem; }
 .cf-amt { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.5rem; }
@@ -141,6 +146,8 @@
   .cf .cf-res .viz__bar { display: flex; }
   .r-hero--game .kicker { font-size: 0.66rem; }
   .game__side .cf-stat b { font-size: 1.9rem; }
+  .cf-stat { align-items: center; }
+  .cf-stat__meta { flex-wrap: nowrap; }
   .cf-lab { margin-top: 0.7rem; }
 }
 
@@ -246,8 +253,8 @@
   .game--simple { margin-top: 0; border-top: 0; }
 }
 @media (max-width: 979px) {
-  .chips--bet { flex-wrap: nowrap; gap: 0.35rem; }
-  .cf .chips--bet button { flex: 1 1 auto; padding: 0 0.45rem; font-size: 0.76rem; white-space: nowrap; }
+  .chips--bet { flex-wrap: nowrap; gap: 0.25rem; }
+  .cf .chips--bet button { flex: 1 1 0; min-width: 0; padding: 0 0.28rem; font-size: 0.72rem; white-space: nowrap; }
 }
 .q-txt--lib { font-size: 22px; }
 .q-txt--igwt { font-size: 10px; }

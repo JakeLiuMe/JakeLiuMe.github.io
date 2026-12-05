@@ -54,7 +54,16 @@
     mcToken++; stopAuto(true); N = lenN; axisN = 0; lastAuto = null;
     bank = START; hist = [START]; bets = []; over = false;
     $('cf-result').hidden = true; $('cf-play').hidden = false; $('cf-log').innerHTML = ''; coinReset(); syncBar();
-    kellyOn = false; setBet(0.1); autoDone = false; autoUI(); ui(); chart(); lock();
+    const frac = curFrac != null ? curFrac : 0.1;
+    kellyOn = false; setBet(frac); autoDone = false; autoUI(); ui(); chart(); lock();
+  }
+  function canReset() { return !!(auto || autoDone || over || (bets && bets.length)); }
+  function syncReset() { const el = $('cf-reset'); if (el) el.disabled = !canReset(); }
+  function playReset() {
+    if (!canReset()) return;
+    newSeed();
+    reset();
+    notice(`Reset. Fresh ${usd(START)}.`);
   }
   function setBet(frac, kelly) {
     kellyOn = !!kelly; curFrac = frac;
@@ -84,6 +93,7 @@
     sp.innerHTML = `<line x1="0" x2="${w}" y1="${y0}" y2="${y0}" stroke="rgba(244,240,230,.25)" stroke-dasharray="2 3"/><path d="${R.path(hist.map((v, i) => [(i / Math.max(N, 1)) * w, h - (v / mx) * (h - 2) - 1]))}" fill="none" stroke="#F4F0E6" stroke-width="1.6"/>`;
     document.querySelectorAll('#cf-side button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === side)));
     if (!bets.length && !pending) outIdle();
+    syncReset();
   }
   const sideWord = (v) => (v === 'H' ? 'heads' : 'tails');
   function outIdle() { const o = $('cf-out'); o.className = 'cf-out'; o.innerHTML = `You’re on <b>${sideWord(side)}</b>. Pick a bet, then flip.`; }
@@ -282,6 +292,7 @@
     document.querySelectorAll('#cf-auto [data-n]').forEach((b) => { b.disabled = run; b.setAttribute('aria-pressed', String(run && +b.dataset.n === auto.n)); });
     document.querySelectorAll('#cf-play .chips--bet button, #cf-side button, #cf-amt, #cf-start, #cf-len button').forEach((b) => { b.disabled = run; });
     $('cf-game').classList.toggle('is-auto', run);
+    syncReset();
   }
   function autoStep() {   // one flip, same math as flip(): whole cents, one-cent minimum, capped at all-in and at the cap
     const frac = auto.kelly ? kellyF() : auto.frac;
@@ -417,6 +428,7 @@
   $('cf-flip').addEventListener('click', () => { if (autoDone) { newSeed(qs.has('seed') ? seed : null); reset(); notice(`Fresh ${usd(START)}. Odds unlocked.`); } else flip(); });
   coinBtn.addEventListener('click', flip);
   $('cf-stop').addEventListener('click', () => { flush(); if (auto) return; if (autoDone) { end(); return; } if (over) return; if (bets.length) end(); else notice('Flip at least once before comparing.'); });
+  $('cf-reset').addEventListener('click', playReset);
   $('cf-again').addEventListener('click', () => { newSeed(); reset(); toGame(); notice(`New coin, fresh ${usd(START)}. Odds unlocked.`); });
   $('cf-same').addEventListener('click', () => { reset(); toGame(); notice(`Reset: same flips, fresh ${usd(START)}. Odds unlocked.`); });
   document.addEventListener('keydown', (e) => {
