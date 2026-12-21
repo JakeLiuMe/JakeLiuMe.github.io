@@ -433,5 +433,10 @@
   "date": "2026-12-20",
   "settled_trades": 62,
   "contracts": 295
+ },
+ {
+  "date": "2026-12-21",
+  "settled_trades": 4,
+  "contracts": 120
  }
 ]
