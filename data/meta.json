@@ -1,9 +1,9 @@
 {
- "as_of": "2026-12-21T12:20-05:00",
- "last_settle": "2026-12-21T11:32-05:00",
+ "as_of": "2026-12-21T18:20-05:00",
+ "last_settle": "2026-12-21T13:17-05:00",
  "window_start": "2026-09-25",
  "window_end": "2026-12-21",
- "settled_trades": 34141,
+ "settled_trades": 34142,
  "strategies": 27,
- "contracts": 502016
+ "contracts": 502017
 }
